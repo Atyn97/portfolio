@@ -1,19 +1,10 @@
+import Hero from "@/components/Hero";
+
 export default function Home() {
   return (
     <div id="top">
       <main id="main">
-        <section className="wrap py-24" aria-label="Introduction">
-          <p className="text-sm tracking-[0.14em] text-soft uppercase">
-            Layout preview
-          </p>
-          <h1 className="mt-3 max-w-xl text-4xl text-text sm:text-5xl">
-            Sticky nav, sections, and footer
-          </h1>
-          <p className="mt-4 max-w-lg text-muted">
-            Scroll to watch the active nav link update. On phone width, open the
-            menu button to reach Work, About, Contact, and Download CV.
-          </p>
-        </section>
+        <Hero />
 
         <section
           id="work"

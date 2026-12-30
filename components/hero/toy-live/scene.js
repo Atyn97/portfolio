@@ -995,16 +995,28 @@ export function init(canvas, loader = null) {
     const h = canvas.clientHeight || canvas.parentElement.clientHeight;
     renderer.setSize(w, h, false);
     const asp = w / h;
+    camera.clearViewOffset();
     camera.aspect = asp;
     camera.fov = 32;
     // near front-on, slightly from the right and above
     camP.set(1.3, 5.6, 7.4);
     camT.set(0.6, 1.1, -1.6);
-    if (asp < 0.9) {
+    if (asp >= 1.45) {
+      // desktop: straight-on at the back wall; lens shift shows the floor without tilting
+      camera.fov = 19.2;
+      camP.set(0.88, 6.6, 15.4);
+      camT.set(0.88, 6.6, -2.6);
+      if (asp < 1.6) {
+        camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(9.6)) * 1.6 / asp));
+        camera.setViewOffset(w, h, 0, 0.905 * h * (asp / 1.6), w, h);
+      } else {
+        camera.setViewOffset(w, h, 0, 0.905 * h, w, h);
+      }
+    } else if (asp < 0.9) {
       // portrait: desk in the lower part, under the intro
       camP.set(2.3, 2.6, 12.5);
       camT.set(2.3, 3.3, -1.6);
-    } else if (asp < 1.45) {
+    } else {
       const k = 1.45 / asp;
       camP.sub(camT).multiplyScalar(k).add(camT);
       camT.x -= 0.25;
@@ -1054,12 +1066,19 @@ export function init(canvas, loader = null) {
       ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 3));
       ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 3));
     } else { ptr.x = ptr.y = 0; }
-    // gentle wall parallax
-    tmp.copy(camT).sub(camP);
-    const right = new THREE.Vector3(-tmp.z, 0, tmp.x).normalize();
-    camera.position.copy(camP).addScaledVector(right, -ptr.x * 0.12);
-    camera.position.y += -ptr.y * 0.07;
-    camera.lookAt(camT);
+    const viewAsp = (canvas.clientWidth || 1) / (canvas.clientHeight || 1);
+    if (viewAsp >= 1.45) {
+      // desktop: keep the wall square; lookAt after a shifted position would slant it
+      camera.position.copy(camP);
+      camera.lookAt(camT);
+    } else {
+      // gentle wall parallax
+      tmp.copy(camT).sub(camP);
+      const right = new THREE.Vector3(-tmp.z, 0, tmp.x).normalize();
+      camera.position.copy(camP).addScaledVector(right, -ptr.x * 0.12);
+      camera.position.y += -ptr.y * 0.07;
+      camera.lookAt(camT);
+    }
 
     if (!reduce) {
       // typing cycle: every 6.5 s, a ~1.6 s pause where she leans back and glances at the big (code) monitor

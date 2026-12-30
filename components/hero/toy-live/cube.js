@@ -44,7 +44,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
   const homeQuat = cube.quaternion.clone();
   const restPos = homePos.clone();
   const vel = new THREE.Vector3();
-  const target = new THREE.Vector3();
+  const target = homePos.clone();
   const surfaces = [];
   const blockers = [];
   const obstacleBoxes = [];
@@ -385,6 +385,18 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
     gliding = false;
     bouncing = false;
     dropT = 1;
+    if (setNdc(e)) {
+      const surface = surfaceHit();
+      if (surface) {
+        surfaceY = surface.point.y;
+        target.set(surface.point.x, surface.point.y + HALF + DRAG_LIFT, surface.point.z);
+      } else {
+        target.copy(cube.position);
+        target.y = surfaceY + HALF + DRAG_LIFT;
+      }
+    } else {
+      target.copy(cube.position);
+    }
   }
 
   function onPointerMove(e) {

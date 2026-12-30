@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { startCatNames } from "./catNames";
 import { startSpeechBubble } from "./speechBubble";
 import { waitForToyLoader, waitForToyLoaderGone } from "./toy-loader";
 
@@ -34,6 +35,7 @@ export default function ToyLiveHero() {
     let cancelled = false;
     let destroy: (() => void) | undefined;
     let stopSpeech: (() => void) | undefined;
+    let stopNames: (() => void) | undefined;
     const speechAbort = new AbortController();
 
     const start = async () => {
@@ -66,6 +68,7 @@ export default function ToyLiveHero() {
           return;
         }
         hideCanvasIfFallback(canvasRef.current);
+        stopNames = startCatNames(scene);
         await waitForToyLoaderGone();
         if (cancelled) return;
         await waitForHeroVisible(speechAbort.signal);
@@ -88,6 +91,7 @@ export default function ToyLiveHero() {
       cancelled = true;
       speechAbort.abort();
       stopSpeech?.();
+      stopNames?.();
       destroy?.();
     };
   }, []);

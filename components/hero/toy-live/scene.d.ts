@@ -18,6 +18,9 @@ export type ToyLiveScene = {
   projectSpeechAnchor: () => SpeechAnchor | null;
   projectHeadlineRect: () => ScreenRect | null;
   cubeMoved: () => boolean;
+  projectCatAnchor: (
+    cat: "waffle" | "cookie" | "tiramisu",
+  ) => SpeechAnchor | null;
 };
 
 export function init(

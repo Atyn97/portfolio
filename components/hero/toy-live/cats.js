@@ -506,27 +506,52 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
     return best;
   }
 
+  const catIds = { ginger: 'waffle', grey: 'cookie', brown: 'tiramisu' };
+  const reducedTimers = new Map();
+
+  function petDetail(c) {
+    return { cat: catIds[c.name] || c.name };
+  }
+  function dispatchPet(c) {
+    window.dispatchEvent(new CustomEvent('toy:cat-petted', { detail: petDetail(c) }));
+  }
+  function dispatchPetEnd(c) {
+    window.dispatchEvent(new CustomEvent('toy:cat-pet-ended', { detail: petDetail(c) }));
+  }
+
   function trigger(c) {
-    if (!c || reduceMotion.matches || c.active || c.cooldown > 0) return;
+    if (!c || c.active || c.cooldown > 0) return;
+    if (reduceMotion.matches) {
+      if (reducedTimers.has(c.name)) return;
+      c.cooldown = 1.2;
+      dispatchPet(c);
+      reducedTimers.set(c.name, window.setTimeout(() => {
+        reducedTimers.delete(c.name);
+        dispatchPetEnd(c);
+      }, 1400));
+      return;
+    }
     c.active = true;
     c.t = 0;
-    window.dispatchEvent(new CustomEvent('toy:cat-petted', { detail: { name: c.name } }));
+    dispatchPet(c);
   }
   function cursor(on) {
     if (on) { canvas.style.cursor = 'pointer'; setCursor = true; }
     else if (setCursor) { canvas.style.cursor = ''; setCursor = false; }
   }
   function finish(c) {
+    const wasActive = c.active;
     c.active = false;
     c.t = 0;
     c.apply(0, true);
+    if (wasActive) dispatchPetEnd(c);
   }
 
   const listen = signal ? { passive: true, signal } : { passive: true };
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     if (document.body.classList.contains('toy-cube-drag')) return;
-    const c = reduceMotion.matches ? null : pick(e);
+    const c = pick(e);
     if (c && c !== hovered) trigger(c);
     hovered = c;
     cursor(!!c);
@@ -546,7 +571,6 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
     for (const c of cats) {
       if (reduce) {
         if (c.active) finish(c);
-        c.cooldown = 0;
         continue;
       }
       if (c.active) {
@@ -559,7 +583,7 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
         c.cooldown = Math.max(0, c.cooldown - Math.min(dt, 0.1));
       }
     }
-    if (reduce) { hovered = null; cursor(false); }
+    if (reduce) cursor(false);
     const grey = cats.find((c) => c.name === 'grey');
     if (grey && !grey.active) {
       const tail = grey.cat.getObjectByName('greyTail');
@@ -572,6 +596,8 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
   }
 
   function dispose() {
+    for (const timer of reducedTimers.values()) window.clearTimeout(timer);
+    reducedTimers.clear();
     cats.forEach(finish);
     canvas.style.cursor = '';
     standingBodyMaterial?.dispose();

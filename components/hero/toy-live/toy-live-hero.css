@@ -620,6 +620,59 @@ body.toy-cube-drag #gl {
   }
 }
 
+.toy-cat-name {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  padding: 4px 9px;
+  border: 1px solid #d8c3a5;
+  border-radius: 999px;
+  background: #fbf9f6;
+  color: #3b2a20;
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(59, 42, 32, 0.08);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -100%);
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
+}
+
+.toy-cat-name.is-visible {
+  opacity: 1;
+  transform: translate(-50%, calc(-100% - 6px));
+}
+
+.toy-cat-name.is-hiding {
+  opacity: 0;
+  transition:
+    opacity 300ms ease,
+    transform 300ms ease;
+}
+
+.toy-cat-name.is-reduced,
+.toy-cat-name.is-reduced.is-visible,
+.toy-cat-name.is-reduced.is-hiding {
+  transform: translate(-50%, -100%);
+  transition: opacity 250ms ease;
+}
+
+.toy-cat-name.is-reduced.is-hiding {
+  transition: opacity 300ms ease;
+}
+
+@media (max-width: 767px) {
+  .toy-cat-name {
+    font-size: 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toy-speech-inner,
   .toy-speech.is-visible .toy-speech-inner,

@@ -1501,6 +1501,26 @@ export function init(canvas, loader = null) {
     cubeMoved() {
       return cubeDrag.hasMoved();
     },
+    projectCatAnchor(cat) {
+      if (disposed) return null;
+      const heads = { waffle: 'gingerHead', cookie: 'greyHead', tiramisu: 'brownHead' };
+      const head = scene.getObjectByName(heads[cat]);
+      if (!head) return null;
+      camera.updateMatrixWorld();
+      head.updateWorldMatrix(true, true);
+      const box = new THREE.Box3().setFromObject(head);
+      if (box.isEmpty()) {
+        head.getWorldPosition(speechCorner);
+        speechCorner.y += 0.12;
+      } else {
+        speechCorner.set(
+          (box.min.x + box.max.x) / 2,
+          box.max.y + 0.035,
+          (box.min.z + box.max.z) / 2,
+        );
+      }
+      return toScreen(speechCorner, canvas.getBoundingClientRect());
+    },
     projectHeadlineRect() {
       if (disposed) return null;
       const lettersGroup = scene.getObjectByName('introLetters');

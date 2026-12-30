@@ -671,6 +671,31 @@ function onButtonRelease() {
   playKnock(BUTTON_SOUNDS.release, Math.max(ctx.currentTime, lastPressAt + RELEASE_GAP));
 }
 
+// Soft rising "bloop", delayed slightly so it clears the cube pick-up click.
+function onBubblePop() {
+  if (!canPlay() || !heroVisible || !ctx || !master) return;
+  const pitch = rand(0.97, 1.03);
+  const start = ctx.currentTime + 0.08;
+  const end = start + 0.12;
+  const peak = 0.1;
+
+  const tone = ctx.createOscillator();
+  tone.type = "sine";
+  tone.frequency.setValueAtTime(320 * pitch, start);
+  tone.frequency.exponentialRampToValueAtTime(620 * pitch, start + 0.07);
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  gain.gain.setValueAtTime(0, start);
+  gain.gain.linearRampToValueAtTime(peak, start + 0.008);
+  gain.gain.exponentialRampToValueAtTime(peak * 0.02, end - 0.008);
+  gain.gain.linearRampToValueAtTime(0, end);
+  tone.connect(gain);
+  gain.connect(master);
+  track(tone);
+  tone.start(start);
+  tone.stop(end + 0.01);
+}
+
 function watchHero() {
   const hero = document.getElementById("hero");
   if (!hero || observer) return;
@@ -707,6 +732,7 @@ function mount() {
   window.addEventListener("toy:button-hover", onButtonHover, { signal });
   window.addEventListener("toy:button-press", onButtonPress, { signal });
   window.addEventListener("toy:button-release", onButtonRelease, { signal });
+  window.addEventListener("toy:bubble-pop", onBubblePop, { signal });
 }
 
 function unmount() {

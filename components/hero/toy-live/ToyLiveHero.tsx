@@ -115,8 +115,12 @@ export default function ToyLiveHero() {
         hidden
       >
         <div className="toy-speech-inner">
+          <span className="toy-speech-slab" aria-hidden="true">
+            <span className="toy-speech-tail-edge" />
+            <span className="toy-speech-face" />
+            <span className="toy-speech-tail" />
+          </span>
           <span className="toy-speech-text">You can pet the cats, they won&apos;t bite! 🐾</span>
-          <span className="toy-speech-tail" aria-hidden="true" />
         </div>
       </div>
       <button

@@ -51,6 +51,7 @@ export function startSpeechBubble(
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const textEl = bubble.querySelector(".toy-speech-text");
+  const inner = bubble.querySelector(".toy-speech-inner");
   let timer = 0;
   let secondTimer = 0;
   let hideTimer = 0;
@@ -63,6 +64,7 @@ export function startSpeechBubble(
   let petted = false;
   let cubeMoved = false;
   let stopped = false;
+  let revealId = 0;
 
   const setText = (text: string) => {
     if (textEl) textEl.textContent = text;
@@ -114,6 +116,29 @@ export function startSpeechBubble(
     bubble.style.top = `${top}px`;
   };
 
+  // Shows the bubble with one pop. Replacing an open message replays it.
+  const reveal = (kind: Kind) => {
+    const id = ++revealId;
+    void bubble.offsetWidth; // apply the starting style so the fade-in runs
+    requestAnimationFrame(() => {
+      if (stopped || !shown || hiding || which !== kind || id !== revealId) return;
+      if (bubble.classList.contains("is-visible")) {
+        bubble.classList.remove("is-visible");
+        void bubble.offsetWidth;
+      }
+      bubble.classList.add("is-visible");
+      window.dispatchEvent(new Event("toy:bubble-pop"));
+    });
+  };
+
+  const startHide = () => {
+    hiding = true;
+    // Shrink from wherever the pop or float animation currently is.
+    if (inner) bubble.style.setProperty("--hide-from", getComputedStyle(inner).transform);
+    bubble.classList.add("is-hiding");
+    bubble.classList.remove("is-visible");
+  };
+
   const show = (kind: "first" | "second") => {
     if (stopped) return;
     if (kind === "first" && !firstDismissed && which === "cube") {
@@ -133,15 +158,14 @@ export function startSpeechBubble(
     bubble.hidden = false;
     bubble.classList.toggle("is-reduced", reduceMotion.matches);
     bubble.classList.remove("is-hiding");
-    requestAnimationFrame(() => {
-      if (!stopped && shown && which === kind) bubble.classList.add("is-visible");
-    });
+    reveal(kind);
     raf = requestAnimationFrame(place);
   };
 
   const finishHide = () => {
     bubble.hidden = true;
     bubble.classList.remove("is-hiding", "is-reduced", "is-visible");
+    bubble.style.removeProperty("--hide-from");
     shown = false;
     hiding = false;
     which = null;
@@ -162,13 +186,11 @@ export function startSpeechBubble(
     }
     if (!shown || which !== kind) return;
     if (hiding) return;
-    hiding = true;
-    bubble.classList.add("is-hiding");
-    bubble.classList.remove("is-visible");
+    startHide();
     hideTimer = window.setTimeout(() => {
       finishHide();
       if (kind === "first") scheduleSecond();
-    }, reduceMotion.matches ? 0 : HIDE_MS);
+    }, HIDE_MS);
   };
 
   const scheduleSecond = () => {
@@ -221,23 +243,19 @@ export function startSpeechBubble(
       bubble.hidden = false;
       bubble.classList.toggle("is-reduced", reduceMotion.matches);
       bubble.classList.remove("is-hiding");
-      requestAnimationFrame(() => {
-        if (!stopped && shown && !hiding && which === "cube") bubble.classList.add("is-visible");
-      });
+      reveal("cube");
       place();
       return;
     }
     if (!shown || which !== "cube" || hiding) return;
-    hiding = true;
-    bubble.classList.add("is-hiding");
-    bubble.classList.remove("is-visible");
+    startHide();
     hideTimer = window.setTimeout(() => {
       finishHide();
       if (!firstDismissed && !tipsDone) {
         window.clearTimeout(timer);
         timer = window.setTimeout(() => show("first"), SHOW_AFTER_MS);
       }
-    }, reduceMotion.matches ? 0 : HIDE_MS);
+    }, HIDE_MS);
   };
 
   window.addEventListener("toy:cube-speech", onCubeSpeech);

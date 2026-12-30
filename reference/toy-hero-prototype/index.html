@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fatin Nooraina — Toy hero prototype</title>
+<meta name="description" content="Prototype: smooth toy-style 3D hero for fatinnooraina.com" />
+<link rel="stylesheet" href="fonts/fonts.css" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='16' fill='%233B2A20'/><text x='16' y='21' font-size='12' text-anchor='middle' fill='%23F7F3EE' font-family='sans-serif'>FN</text></svg>" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#" aria-label="Fatin Nooraina, home">
+      <span class="logo">FN</span>
+      <span class="brand-name">Fatin Nooraina</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a class="btn btn-outline btn-sm" href="#cv">Download CV</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="pill"><span class="dot" aria-hidden="true"></span>Available for freelance &amp; part-time work</p>
+        <h1 id="hero-title">Hi, I'm Fatin<br /><span class="accent">Nooraina.<svg class="underline" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 C 60 4, 120 15, 180 8 S 270 6, 296 11" /></svg></span></h1>
+        <p class="role">Full-stack Software Engineer &amp; UI/UX Designer, Shah Alam</p>
+        <p class="tagline">I design it in Figma, then build it for real.</p>
+        <div class="cta">
+          <a class="btn btn-dark" href="#work">See my work <span aria-hidden="true">→</span></a>
+          <a class="btn btn-outline" href="#cv">Download CV</a>
+        </div>
+        <p class="stack"><span class="stack-label">Working with</span> Figma <i>·</i> React <i>·</i> Angular <i>·</i> TypeScript <i>·</i> Node.js <i>·</i> AI / LLM</p>
+      </div>
+      <div class="hero-stage" id="stage">
+        <canvas id="scene" aria-label="3D toy scene: Fatin in a hijab sitting on a caramel sofa, typing on a laptop, with three cats, a floor lamp and a plant" role="img"></canvas>
+        <div class="loader" id="loader" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="work" id="work">
+      <p class="eyebrow">Portfolio</p>
+      <h2>Selected work</h2>
+      <p class="muted">Placeholder section to test normal page scrolling. The hero stays still; there is no scroll zoom.</p>
+      <div class="cards">
+        <div class="card"></div><div class="card"></div><div class="card"></div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="scene.js"></script>
+</body>
+</html>

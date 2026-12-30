@@ -3,8 +3,8 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 
-const VoxelHeroScene = dynamic(
-  () => import("@/components/hero/VoxelHeroScene"),
+const ToyHeroScene = dynamic(
+  () => import("@/components/hero/ToyHeroScene"),
   {
     ssr: false,
     loading: () => null,
@@ -26,5 +26,5 @@ export default function HeroAvatarMount() {
     return null;
   }
 
-  return <VoxelHeroScene />;
+  return <ToyHeroScene />;
 }

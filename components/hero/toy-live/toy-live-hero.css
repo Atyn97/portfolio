@@ -1,0 +1,622 @@
+/* Toy live hero: ported from reference/toy-live-hero-source/index.html.
+   Class names stay global because the scene queries them. */
+
+.hero {
+  position: relative;
+  display: block;
+  min-height: 100svh;
+  margin-top: -74px;
+  overflow: hidden;
+  background: #efe4d4;
+}
+
+.hero .scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.hero #gl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.scene-fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: var(--color-soft);
+  font-size: 14px;
+  border: 1px dashed var(--color-line);
+  border-radius: 24px;
+}
+
+body.no-gl .scene-fallback {
+  display: grid;
+}
+
+.hero .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 14px 26px;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+
+.hero .btn-dark {
+  background: var(--color-text);
+  color: var(--color-paper);
+}
+
+.hero .btn-dark:hover {
+  background: var(--color-brown-deep);
+}
+
+.hero .btn-outline {
+  border-color: var(--color-text);
+  color: var(--color-text);
+  background: transparent;
+}
+
+.hero .btn-outline:hover {
+  background: var(--color-text);
+  color: var(--color-paper);
+}
+
+.hero .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  font-size: 13.5px;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.hero .pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #6f8f5e;
+  box-shadow: 0 0 0 3px rgba(111, 143, 94, 0.18);
+}
+
+.hero .role {
+  font-size: clamp(17px, 1.35vw, 20px);
+  color: var(--color-muted);
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.hero .tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(20px, 1.7vw, 26px);
+  color: var(--color-brown-deep);
+  margin: 0 0 32px;
+}
+
+.hero .cta {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero .stack {
+  margin-top: 44px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: #3b2a20;
+  text-transform: uppercase;
+  line-height: 1.8;
+}
+
+.hero .stack b {
+  font-weight: 600;
+  color: #6e4729;
+  margin-right: 6px;
+}
+
+@media (min-width: 1200px) {
+  .hero .stack {
+    white-space: nowrap;
+  }
+}
+
+.hero-text.wall-intro {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: max-content;
+  max-width: 640px;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  transform-origin: 0 0;
+  pointer-events: auto;
+  visibility: hidden;
+}
+
+.hero-text.wall-intro.wall-locked,
+body.no-gl .hero-text.wall-intro {
+  visibility: visible;
+}
+
+body.no-gl .hero-text.wall-intro {
+  left: 6vw;
+  top: 20vh;
+}
+
+body.no-gl .hero-text.wall-intro,
+body.letters-fallback .hero-text.wall-intro {
+  transform: none !important;
+  top: max(110px, 16vh);
+  left: 6vw;
+  visibility: visible;
+}
+
+.wall-intro .pill {
+  background: transparent;
+  border-color: rgba(110, 71, 41, 0.28);
+  color: #6e4729;
+}
+
+.wall-intro h1 {
+  margin-top: 18px;
+  color: #8b5e3c;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(48px, 5.6vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+}
+
+.wall-intro .btn-outline {
+  background: rgba(239, 228, 212, 0.35);
+}
+
+.wall-intro > * {
+  opacity: 0;
+  animation: introIn 0.9s ease-out forwards;
+}
+
+.wall-intro > .pill {
+  animation-delay: 0.15s;
+}
+
+.wall-intro > h1 {
+  animation-delay: 0.35s;
+}
+
+.wall-intro > .role {
+  animation-delay: 0.95s;
+}
+
+.wall-intro > .tagline {
+  animation-delay: 1.15s;
+}
+
+.wall-intro > .cta {
+  animation-delay: 1.35s;
+}
+
+.wall-intro > .stack {
+  animation-delay: 1.55s;
+}
+
+@keyframes introIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 768px) {
+  .wall-intro h1 {
+    font-size: clamp(38px, 5vw, 54px);
+  }
+
+  .wall-intro .role {
+    font-size: 15.5px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-text.wall-intro {
+    max-width: none;
+    width: calc(100% - 40px);
+  }
+
+  .wall-intro h1 {
+    font-size: 42px;
+    margin: 12px 0 10px;
+  }
+
+  .wall-intro .tagline {
+    margin-bottom: 16px;
+  }
+
+  .wall-intro .stack {
+    margin-top: 16px;
+  }
+}
+
+.hero .sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.intro-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.intro-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: 640px;
+  transform-origin: 0 0;
+  pointer-events: auto;
+  visibility: hidden;
+  text-shadow: none;
+}
+
+.intro-piece.placed {
+  visibility: visible;
+}
+
+.intro-piece .pill {
+  background: transparent;
+  border-color: rgba(110, 71, 41, 0.28);
+  color: #6e4729;
+}
+
+.intro-piece .role {
+  margin: 0;
+  color: #5a4334;
+  font-size: 19px;
+}
+
+.intro-piece .btn-outline {
+  background: rgba(239, 228, 212, 0.35);
+}
+
+.intro-piece .stack {
+  margin-top: 6px;
+}
+
+.intro-piece > * {
+  opacity: 0;
+  animation: introIn 0.9s ease-out forwards;
+}
+
+#introTop > * {
+  animation-delay: 0.15s;
+}
+
+#introMid > * {
+  animation-delay: 0.95s;
+}
+
+#introBottom > * {
+  animation-delay: 1.35s;
+}
+
+#introBottom > .stack {
+  animation-delay: 1.55s;
+}
+
+.hero-text.wall-intro {
+  display: none;
+}
+
+body.no-gl .hero-text.wall-intro,
+body.letters-fallback .hero-text.wall-intro {
+  display: block;
+}
+
+body.no-gl .intro-layer,
+body.letters-fallback .intro-layer {
+  display: none;
+}
+
+body.letters-fallback #gl {
+  visibility: hidden;
+}
+
+@media (max-width: 767px) {
+  body.no-gl .scene-fallback {
+    place-items: end center;
+    padding-bottom: 28px;
+  }
+}
+
+body.no-gl .hero .hero-text.wall-intro .sr-only,
+body.letters-fallback .hero .hero-text.wall-intro .sr-only {
+  position: static !important;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+@media (max-width: 1100px) and (min-width: 768px) {
+  .intro-piece .role {
+    font-size: 15.5px;
+  }
+
+  .intro-piece .stack {
+    white-space: normal;
+    margin-top: 3px;
+  }
+}
+
+@media (max-width: 767px) {
+  .intro-piece {
+    max-width: calc(100vw - 36px);
+    text-align: center;
+  }
+
+  .intro-piece .role {
+    white-space: normal;
+    font-size: 15px;
+  }
+
+  .intro-piece .cta {
+    justify-content: center;
+  }
+
+  .intro-piece .stack {
+    white-space: normal;
+    font-size: 11px;
+    margin-top: 6px;
+  }
+
+  .intro-piece .cta .btn {
+    padding: 11px 20px;
+    font-size: 14px;
+  }
+}
+
+#introTag .tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 29px;
+  line-height: 1.2;
+  color: var(--color-brown-deep);
+  margin: 0;
+  white-space: nowrap;
+}
+
+#introTag > * {
+  animation-delay: 1.15s;
+}
+
+.stack .sk {
+  white-space: nowrap;
+}
+
+.baseline-mark {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  vertical-align: baseline;
+  overflow: hidden;
+}
+
+#introBottom .stack {
+  margin-top: 8px;
+  white-space: nowrap;
+}
+
+body.intro-tablet #introBottom .stack {
+  white-space: nowrap;
+  font-size: 11.5px;
+  letter-spacing: 0.025em;
+}
+
+body.intro-portrait #introLayer .intro-piece {
+  max-width: none;
+  text-align: center;
+}
+
+body.intro-portrait #introLayer .role {
+  white-space: normal;
+  font-size: 15px;
+  max-width: 350px;
+}
+
+body.intro-portrait #introTag .tagline {
+  font-size: 21px;
+}
+
+body.intro-portrait #introLayer .cta {
+  justify-content: center;
+}
+
+body.intro-portrait #introLayer .stack {
+  white-space: normal;
+  font-size: 11px;
+  max-width: 350px;
+  margin-top: 8px;
+  text-wrap: balance;
+}
+
+body.intro-portrait #introLayer .cta .btn {
+  padding: 11px 20px;
+  font-size: 14px;
+}
+
+body.wall3d #introMid,
+body.wall3d #introTag,
+body.wall3d #introBottom .stack {
+  opacity: 0 !important;
+  animation: none !important;
+  pointer-events: none;
+}
+
+body.pill3d #introTop > .pill {
+  opacity: 0 !important;
+  animation: none !important;
+  pointer-events: none;
+}
+
+a.wall-hit {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  z-index: 6;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 999px;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+body.no-gl a.wall-hit,
+body.letters-fallback a.wall-hit {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-intro > *,
+  .intro-piece > * {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+}
+
+.toy-speech {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  max-width: min(280px, calc(100vw - 24px));
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+.toy-speech-inner {
+  position: relative;
+  padding: 10px 14px 11px;
+  border: 1px solid #d8c3a5;
+  border-radius: 22px 26px 20px 24px;
+  background: #fbf9f6;
+  color: #3b2a20;
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(59, 42, 32, 0.08);
+  opacity: 0;
+  transform: scale(0.9);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 300ms ease-out,
+    transform 300ms ease-out;
+}
+
+.toy-speech-tail {
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #fbf9f6;
+  border-right: 1px solid #d8c3a5;
+  border-bottom: 1px solid #d8c3a5;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.toy-speech.is-visible .toy-speech-inner {
+  opacity: 1;
+  transform: scale(1);
+  animation: toySpeechFloat 2.4s ease-in-out 300ms infinite;
+}
+
+.toy-speech.is-hiding .toy-speech-inner {
+  opacity: 0;
+  animation: none;
+  transition: opacity 250ms ease-out;
+}
+
+.toy-speech.is-reduced .toy-speech-inner,
+.toy-speech.is-reduced.is-visible .toy-speech-inner,
+.toy-speech.is-reduced.is-hiding .toy-speech-inner {
+  transform: none;
+  animation: none;
+  transition: opacity 300ms ease-out;
+}
+
+.toy-speech.is-reduced.is-hiding .toy-speech-inner {
+  transition: opacity 250ms ease-out;
+}
+
+@keyframes toySpeechFloat {
+  0%,
+  100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1) translateY(-5px);
+  }
+}
+
+@media (max-width: 767px) {
+  .toy-speech-inner {
+    font-size: 13px;
+    padding: 8px 12px 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toy-speech-inner,
+  .toy-speech.is-visible .toy-speech-inner,
+  .toy-speech.is-hiding .toy-speech-inner {
+    transform: none;
+    animation: none;
+  }
+}

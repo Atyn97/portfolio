@@ -14,16 +14,16 @@ const CREAM = "#EAD7BC";
 
 function roundedSquareCushion(cx: number, cy: number, cz: number): Voxel[] {
   const voxels: Voxel[] = [];
-  const halfW = 6.4;
-  const halfH = 5.2;
-  const halfD = 1.7;
+  const halfW = 12.8;
+  const halfH = 10.4;
+  const halfD = 3.4;
 
   for (let y = Math.round(cy - halfH); y <= Math.round(cy + halfH); y += 1) {
-    for (let z = Math.round(cz - halfD - 2); z <= Math.round(cz + halfD); z += 1) {
+    for (let z = Math.round(cz - halfD - 4); z <= Math.round(cz + halfD); z += 1) {
       for (let x = Math.round(cx - halfW); x <= Math.round(cx + halfW); x += 1) {
         const nx = (x - cx) / halfW;
         const ny = (y - cy) / halfH;
-        const lean = (y - (cy - halfH)) * 0.18;
+        const lean = (y - (cy - halfH)) * 0.09;
         const nz = (z - (cz - lean)) / halfD;
         const corner =
           Math.max(0, Math.abs(nx) - 0.72) ** 2 +
@@ -40,16 +40,16 @@ function roundedSquareCushion(cx: number, cy: number, cz: number): Voxel[] {
 
 function roundedBackrest(): Voxel[] {
   const voxels: Voxel[] = [];
-  const halfW = 25;
-  const baseTop = 29;
-  const crown = 6;
+  const halfW = 50;
+  const baseTop = 58;
+  const crown = 12;
 
   for (let x = -halfW; x <= halfW; x += 1) {
     const nx = x / halfW;
     const arch = Math.sqrt(Math.max(0, 1 - nx * nx));
     const top = baseTop + Math.round(crown * arch);
-    for (let y = 16; y <= top; y += 1) {
-      for (let z = -15; z <= -10; z += 1) {
+    for (let y = 32; y <= top; y += 1) {
+      for (let z = -30; z <= -20; z += 1) {
         voxels.push({ x, y, z, color: CARAMEL });
       }
     }
@@ -60,25 +60,25 @@ function roundedBackrest(): Voxel[] {
 
 export function buildSofa() {
   const body = mergeVoxels(
-    box(-27, 2, -14, 54, 5, 28, UNDERSIDE),
-    box(-23, 7, -12, 46, 8, 24, CARAMEL),
-    box(-22, 14, -11, 44, 4, 22, shade(CARAMEL, 0.05)),
+    box(-54, 4, -28, 108, 10, 56, UNDERSIDE),
+    box(-46, 14, -24, 92, 16, 48, CARAMEL),
+    box(-44, 28, -22, 88, 8, 44, shade(CARAMEL, 0.05)),
     roundedBackrest(),
-    box(-29, 7, -14, 7, 15, 28, CARAMEL),
-    cylinder(-25.5, 20, 0, 4.6, 3, CARAMEL),
-    ellipsoid(-25.5, 22.5, 0, 4.8, 3.4, 13.2, CARAMEL),
-    box(22, 7, -14, 7, 15, 28, CARAMEL),
-    cylinder(25.5, 20, 0, 4.6, 3, CARAMEL),
-    ellipsoid(25.5, 22.5, 0, 4.8, 3.4, 13.2, CARAMEL),
-    cylinder(-23, 0, 10, 1.7, 3, UNDERSIDE),
-    cylinder(23, 0, 10, 1.7, 3, UNDERSIDE),
-    cylinder(-23, 0, -10, 1.7, 3, UNDERSIDE),
-    cylinder(23, 0, -10, 1.7, 3, UNDERSIDE),
+    box(-58, 14, -28, 14, 30, 56, CARAMEL),
+    cylinder(-51, 40, 0, 9.2, 6, CARAMEL),
+    ellipsoid(-51, 45, 0, 9.6, 6.8, 26.4, CARAMEL),
+    box(44, 14, -28, 14, 30, 56, CARAMEL),
+    cylinder(51, 40, 0, 9.2, 6, CARAMEL),
+    ellipsoid(51, 45, 0, 9.6, 6.8, 26.4, CARAMEL),
+    cylinder(-46, 0, 20, 3.4, 6, UNDERSIDE),
+    cylinder(46, 0, 20, 3.4, 6, UNDERSIDE),
+    cylinder(-46, 0, -20, 3.4, 6, UNDERSIDE),
+    cylinder(46, 0, -20, 3.4, 6, UNDERSIDE),
   );
 
   const cushions = mergeVoxels(
-    roundedSquareCushion(-10, 22, -8.4),
-    roundedSquareCushion(10, 22, -8.4),
+    roundedSquareCushion(-20, 44, -16.8),
+    roundedSquareCushion(20, 44, -16.8),
   );
 
   return finishModel(mergeVoxels(body, cushions));

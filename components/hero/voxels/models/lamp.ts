@@ -16,18 +16,18 @@ function glowVoxel(voxel: Voxel): Voxel {
 
 function taperedShade(): Voxel[] {
   const voxels: Voxel[] = [];
-  const height = 20;
-  const y0 = 42;
+  const height = 40;
+  const y0 = 84;
 
   for (let i = 0; i < height; i += 1) {
     const t = i / (height - 1);
-    const radius = 8.6 - t * 3.6;
+    const radius = 17.2 - t * 7.2;
     const y = y0 + i;
     const ring = cylinder(0, y, 0, radius, 1, SHADE);
-    const innerR = Math.max(0.6, radius - 1.2);
+    const innerR = Math.max(1.2, radius - 2.4);
     const inner = cylinder(0, y, 0, innerR, 1, SHADE);
     const innerKeys = new Set(inner.map((v) => `${v.x},${v.y},${v.z}`));
-    const bottomRim = i <= 2;
+    const bottomRim = i <= 4;
 
     for (const voxel of ring) {
       const key = `${voxel.x},${voxel.y},${voxel.z}`;
@@ -35,12 +35,11 @@ function taperedShade(): Voxel[] {
       voxels.push(bottomRim ? glowVoxel(voxel) : voxel);
     }
 
-    // Inner faces of the drum, including the lower rim.
     if (i < height - 1) {
       for (const voxel of inner) {
         const dx = voxel.x;
         const dz = voxel.z;
-        if (dx * dx + dz * dz >= (innerR - 1.15) ** 2) {
+        if (dx * dx + dz * dz >= (innerR - 2.3) ** 2) {
           voxels.push(glowVoxel(voxel));
         }
       }
@@ -51,7 +50,7 @@ function taperedShade(): Voxel[] {
 }
 
 export function buildLamp() {
-  const base = cylinder(0, 0, 0, 3.2, 2, WOOD);
-  const pole = cylinder(0, 2, 0, 1, 40, WOOD);
+  const base = cylinder(0, 0, 0, 6.4, 4, WOOD);
+  const pole = cylinder(0, 4, 0, 2, 80, WOOD);
   return finishModel(mergeVoxels(base, pole, taperedShade()));
 }

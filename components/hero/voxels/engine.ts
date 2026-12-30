@@ -1,4 +1,4 @@
-export const VOXEL_SIZE = 0.04;
+export const VOXEL_SIZE = 0.02;
 
 export type Voxel = {
   x: number;
@@ -67,6 +67,41 @@ export function box(
     for (let iz = z0; iz < z1; iz += 1) {
       for (let ix = x0; ix < x1; ix += 1) {
         voxels.push({ x: ix, y: iy, z: iz, color });
+      }
+    }
+  }
+
+  return voxels;
+}
+
+export function roundedBox(
+  x: number,
+  y: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  radius: number,
+  color: string,
+): Voxel[] {
+  const voxels: Voxel[] = [];
+  const x0 = Math.round(x);
+  const y0 = Math.round(y);
+  const z0 = Math.round(z);
+  const x1 = x0 + Math.max(1, Math.round(w));
+  const y1 = y0 + Math.max(1, Math.round(h));
+  const z1 = z0 + Math.max(1, Math.round(d));
+  const r = Math.max(0, radius);
+
+  for (let iy = y0; iy < y1; iy += 1) {
+    for (let iz = z0; iz < z1; iz += 1) {
+      for (let ix = x0; ix < x1; ix += 1) {
+        const dx = ix < x0 + r ? x0 + r - ix : ix > x1 - 1 - r ? ix - (x1 - 1 - r) : 0;
+        const dy = iy < y0 + r ? y0 + r - iy : iy > y1 - 1 - r ? iy - (y1 - 1 - r) : 0;
+        const dz = iz < z0 + r ? z0 + r - iz : iz > z1 - 1 - r ? iz - (z1 - 1 - r) : 0;
+        if (dx * dx + dy * dy + dz * dz <= r * r + 0.25) {
+          voxels.push({ x: ix, y: iy, z: iz, color });
+        }
       }
     }
   }

@@ -18,32 +18,31 @@ export function buildLaptop() {
   // Camera is on +z, sofa is on -z.
   // Hinge sits on the camera-facing edge. The base runs toward the sofa.
   // The lid rises from the hinge and tilts back toward the sofa at ~105°.
-  const hingeZ = 5;
+  const hingeZ = 10;
   const base = mergeVoxels(
-    box(-8, 0, hingeZ - 10, 16, 1, 10, BLACK),
-    box(-7, 1, hingeZ - 8, 14, 1, 7, KEYS),
-    box(-2, 1, hingeZ - 9, 4, 1, 2, shade(BLACK, 0.12)),
+    box(-16, 0, hingeZ - 20, 32, 2, 20, BLACK),
+    box(-14, 2, hingeZ - 16, 28, 2, 14, KEYS),
+    box(-4, 2, hingeZ - 18, 8, 2, 4, shade(BLACK, 0.12)),
   );
 
   const lid: Voxel[] = [];
-  const hingeY = 1;
+  const hingeY = 2;
   const open = (105 * Math.PI) / 180;
   const sin = Math.sin(open);
   const cos = Math.cos(open);
 
-  for (let row = 0; row < 12; row += 1) {
+  for (let row = 0; row < 24; row += 1) {
     const y = Math.round(hingeY + row * sin);
-    // cos(105°) is negative, so z decreases toward the sofa.
     const z = Math.round(hingeZ + row * cos);
-    lid.push(...box(-8, y, z, 16, 1, 3, BLACK));
-    if (row >= 1 && row <= 10) {
-      lid.push(...box(-6, y, z - 1, 12, 1, 1, SCREEN).map(screenVoxel));
+    lid.push(...box(-16, y, z, 32, 2, 4, BLACK));
+    if (row >= 2 && row <= 20) {
+      lid.push(...box(-12, y, z - 2, 24, 2, 2, SCREEN).map(screenVoxel));
     }
   }
 
-  const topY = Math.round(hingeY + 10 * sin);
-  const topZ = Math.round(hingeZ + 10 * cos);
-  const logo = box(5, topY, topZ + 3, 2, 2, 1, RED);
+  const topY = Math.round(hingeY + 20 * sin);
+  const topZ = Math.round(hingeZ + 20 * cos);
+  const logo = box(10, topY, topZ + 6, 4, 4, 2, RED);
 
   return finishModel(mergeVoxels(base, lid, logo));
 }

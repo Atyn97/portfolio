@@ -5,11 +5,11 @@ const WOOD = "#9A6B47";
 export function buildTable() {
   return finishModel(
     mergeVoxels(
-      cylinder(0, 13, 0, 15, 2, WOOD),
-      cylinder(0, 12, 0, 15.4, 1, shade(WOOD, -0.08)),
-      cylinder(-7, 0, 6, 1.5, 13, WOOD),
-      cylinder(8, 0, 5, 1.5, 13, WOOD),
-      cylinder(0, 0, -8, 1.5, 13, WOOD),
+      cylinder(0, 26, 0, 30, 4, WOOD),
+      cylinder(0, 24, 0, 30.8, 2, shade(WOOD, -0.08)),
+      cylinder(-14, 0, 12, 3, 26, WOOD),
+      cylinder(16, 0, 10, 3, 26, WOOD),
+      cylinder(0, 0, -16, 3, 26, WOOD),
     ),
   );
 }

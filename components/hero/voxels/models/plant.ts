@@ -33,7 +33,7 @@ function paddleLeaf(
     const t = i / Math.max(1, length - 1);
     const profile = Math.sin(Math.PI * Math.min(1, 0.18 + t * 0.86)) ** 0.75;
     const halfW = Math.max(1, Math.round((width / 2) * profile));
-    const y = Math.round(oy + i * 0.85 - t * t * 1.6);
+    const y = Math.round(oy + i * 0.85 - t * t * 3.2);
     const cx = ox + nx * i * 0.72;
     const cz = oz + nz * i * 0.72;
 
@@ -52,24 +52,24 @@ function paddleLeaf(
 
 export function buildPlant() {
   const pot = mergeVoxels(
-    cylinder(0, 0, 0, 6.6, 11, POT),
-    cylinder(0, 10, 0, 7.4, 2, POT),
-    cylinder(0, 11, 0, 5.8, 1, SOIL),
+    cylinder(0, 0, 0, 13.2, 22, POT),
+    cylinder(0, 20, 0, 14.8, 4, POT),
+    cylinder(0, 22, 0, 11.6, 2, SOIL),
   );
 
   const stems = mergeVoxels(
-    box(-1, 11, -1, 2, 8, 2, LEAF_DARK),
-    box(-2, 17, 0, 2, 4, 2, LEAF_DARK),
-    box(1, 17, 0, 2, 4, 2, LEAF_DARK),
+    box(-2, 22, -2, 4, 16, 4, LEAF_DARK),
+    box(-4, 34, 0, 4, 8, 4, LEAF_DARK),
+    box(2, 34, 0, 4, 8, 4, LEAF_DARK),
   );
 
   const leaves = mergeVoxels(
-    paddleLeaf(0, 20, 0, 0.15, 1, 13, 5, LEAF),
-    paddleLeaf(-1, 18, 0, -1, 0.35, 12, 6, LEAF_DARK),
-    paddleLeaf(1, 18, 0, 1, 0.35, 12, 6, LEAF),
-    paddleLeaf(-1, 16, 1, -0.85, 0.7, 11, 5, LEAF),
-    paddleLeaf(1, 16, 1, 0.85, 0.7, 11, 5, LEAF_DARK),
-    paddleLeaf(0, 15, 1, 0.1, 1.1, 10, 5, LEAF_DARK),
+    paddleLeaf(0, 40, 0, 0.15, 1, 26, 10, LEAF),
+    paddleLeaf(-2, 36, 0, -1, 0.35, 24, 12, LEAF_DARK),
+    paddleLeaf(2, 36, 0, 1, 0.35, 24, 12, LEAF),
+    paddleLeaf(-2, 32, 2, -0.85, 0.7, 22, 10, LEAF),
+    paddleLeaf(2, 32, 2, 0.85, 0.7, 22, 10, LEAF_DARK),
+    paddleLeaf(0, 30, 2, 0.1, 1.1, 20, 10, LEAF_DARK),
   );
 
   return finishModel(mergeVoxels(pot, stems, leaves), { twoTone: false });

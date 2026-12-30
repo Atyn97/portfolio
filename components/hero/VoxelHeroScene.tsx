@@ -21,8 +21,10 @@ import {
   type Group,
 } from "three";
 import VoxelModel from "./voxels/VoxelModel";
+import WomanFigure, { countWomanInstances } from "./voxels/WomanFigure";
 import { VOXEL_SIZE } from "./voxels/engine";
 import { buildBooks } from "./voxels/models/books";
+import { buildGingerCat } from "./voxels/models/cat-ginger";
 import { buildCup } from "./voxels/models/cup";
 import { buildLamp } from "./voxels/models/lamp";
 import { buildLaptop } from "./voxels/models/laptop";
@@ -32,7 +34,7 @@ import { buildSofa } from "./voxels/models/sofa";
 import { buildTable } from "./voxels/models/table";
 
 const BACKDROP = "#F3E3CC";
-const TABLE_TOP = 15 * VOXEL_SIZE;
+const TABLE_TOP = 30 * VOXEL_SIZE;
 const PAD_PX = 48;
 const LEFT_SHIFT = 0.08;
 function textSafeRatio(width: number) {
@@ -240,6 +242,24 @@ function Room({ groupRef }: { groupRef: RefObject<Group | null> }) {
   const lamp = useMemo(() => buildLamp(), []);
   const plant = useMemo(() => buildPlant(), []);
   const books = useMemo(() => buildBooks(), []);
+  const cat = useMemo(() => buildGingerCat(), []);
+
+  useMemo(() => {
+    if (process.env.NODE_ENV !== "development") return 0;
+    const total =
+      sofa.length +
+      table.length +
+      laptop.length +
+      cup.length +
+      rug.length +
+      lamp.length +
+      plant.length +
+      books.length +
+      cat.length +
+      countWomanInstances();
+    console.info(`[voxel] instances: ${total}`);
+    return total;
+  }, [sofa, table, laptop, cup, rug, lamp, plant, books, cat]);
 
   return (
     <group
@@ -250,20 +270,22 @@ function Room({ groupRef }: { groupRef: RefObject<Group | null> }) {
     >
       <VoxelModel voxels={rug} position={[0.04, 0, 0.62]} />
       <VoxelModel voxels={sofa} position={[0, 0, -0.18]} />
-      <VoxelModel voxels={table} position={[-0.22, 0, 1.5]} />
+      <WomanFigure position={[-0.16, 0.12, -0.14]} />
+      <VoxelModel voxels={cat} position={[-0.16, 0.66, 0.26]} scale={1.28} />
+      <VoxelModel voxels={table} position={[-0.16, 0, 0.84]} />
       <VoxelModel
         voxels={laptop}
-        position={[-0.22, TABLE_TOP, 1.5]}
+        position={[-0.16, TABLE_TOP, 0.8]}
         rotation={[0, 0, 0]}
         scale={0.72}
       />
-      <VoxelModel voxels={cup} position={[-0.64, TABLE_TOP, 1.56]} />
+      <VoxelModel voxels={cup} position={[-0.56, TABLE_TOP, 0.9]} />
       <VoxelModel voxels={lamp} position={[1.08, 0, -0.86]} />
       <VoxelModel voxels={plant} position={[1.5, 0.14, 0.08]} />
       <VoxelModel voxels={books} position={[1.38, 0.13, 1.16]} />
 
       <pointLight
-        position={[-0.22, TABLE_TOP + 0.18, 1.22]}
+        position={[-0.16, TABLE_TOP + 0.18, 0.6]}
         color="#d7ecff"
         intensity={0.7}
         distance={1.6}

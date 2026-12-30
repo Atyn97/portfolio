@@ -61,7 +61,7 @@ export default function Nav() {
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b bg-bg/86 backdrop-blur-[12px] transition-[border-color] duration-200 ${
+      className={`nav sticky top-0 z-50 border-b bg-bg/86 backdrop-blur-[12px] transition-[border-color] duration-200 ${
         scrolled ? "border-line" : "border-transparent"
       }`}
     >

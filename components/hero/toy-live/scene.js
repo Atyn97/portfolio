@@ -1055,13 +1055,26 @@ export function init(canvas, loader = null) {
 
   // ---------------------------------------------------------------- animation
   let time = 0;
+  let typingActive = false;
   const tmp = new THREE.Vector3();
+  function setTyping(next) {
+    if (next === typingActive) return;
+    typingActive = next;
+    window.dispatchEvent(new CustomEvent('toy:typing', { detail: { active: next } }));
+  }
   function update(dt) {
     if (disposed) return;
     const reduce = reduceMotion.matches;
     if (!reduce) time += dt;
     const t = time;
-    live.update(reduce ? 0 : dt, t);
+    // typing cycle: every 6.5 s, a ~1.6 s pause where she leans back and glances at the big (code) monitor
+    const CYC = 6.5;
+    const cyc = t % CYC;
+    const easeK = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+    // pause window 4.6 .. 6.3, with 0.6 s eased ramps in and out
+    const pauseK = cyc < 4.6 ? 0 : cyc < 5.2 ? easeK((cyc - 4.6) / 0.6) : cyc < 5.7 ? 1 : cyc < 6.3 ? 1 - easeK((cyc - 5.7) / 0.6) : 0;
+    const resting = pauseK >= 0.5;
+    live.update(reduce ? 0 : dt, t, resting);
     if (!reduce) {
       ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 3));
       ptr.y += (ptr.ty - ptr.y) * (1 - Math.exp(-dt * 3));
@@ -1081,13 +1094,8 @@ export function init(canvas, loader = null) {
     }
 
     if (!reduce) {
-      // typing cycle: every 6.5 s, a ~1.6 s pause where she leans back and glances at the big (code) monitor
-      const CYC = 6.5;
-      const cyc = t % CYC;
-      const easeK = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
-      // pause window 4.6 .. 6.3, with 0.6 s eased ramps in and out
-      const pauseK = cyc < 4.6 ? 0 : cyc < 5.2 ? easeK((cyc - 4.6) / 0.6) : cyc < 5.7 ? 1 : cyc < 6.3 ? 1 - easeK((cyc - 5.7) / 0.6) : 0;
-      const active = live.typing() && pauseK < 0.5;
+      const active = live.typing() && !resting;
+      setTyping(active);
       const RATE = 22; // rad/s -> ~3.5 presses per second per hand, slow and relaxed
       armGroups.forEach((g, i) => {
         const ph = i * Math.PI; // alternating hands
@@ -1135,6 +1143,7 @@ export function init(canvas, loader = null) {
       lampLight.intensity = 1.6 + fl;
       lampMats[1].emissiveIntensity = 1.8 + fl * 2;
     }
+    if (reduce) setTyping(false);
     if (letters) letters.step(dt, t, reduce);
     if (wallText) wallText.step(Math.min(dt, 0.05));
     if (pill) pill.step(dt, t, reduce);
@@ -1455,6 +1464,7 @@ export function init(canvas, loader = null) {
     cancelAnimationFrame(raf);
     cancelAnimationFrame(firstFrameRaf);
     ac.abort();
+    setTyping(false);
     catReactions.reset();
     catReactions.dispose();
     plants.dispose();

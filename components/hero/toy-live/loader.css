@@ -138,6 +138,50 @@ html:has(#toy-loader) body {
   letter-spacing: .005em;
   white-space: nowrap;
 }
+#toy-loader .tl-enter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 280ms ease, transform 280ms ease;
+}
+#toy-loader.toy-loader--choose .tl-enter {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+#toy-loader .tl-enter button {
+  appearance: none;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+#toy-loader .tl-enter-sound {
+  border: 1px solid var(--tl-brown);
+  background: var(--tl-brown);
+  color: var(--tl-paper);
+}
+#toy-loader .tl-enter-quiet {
+  border: 1px solid var(--tl-tan);
+  background: var(--tl-paper);
+  color: var(--tl-text);
+}
+#toy-loader .tl-enter button:disabled {
+  cursor: default;
+  opacity: .7;
+}
+#toy-loader .tl-enter button:focus-visible {
+  outline: 2px solid var(--tl-deep);
+  outline-offset: 3px;
+}
 
 @keyframes tl-breathe {
   0%, 100% { transform: scale(1, 1); }
@@ -156,6 +200,8 @@ html:has(#toy-loader) body {
   #toy-loader .tl-progress { width: min(240px, 82%); margin-top: 32px; }
   #toy-loader .tl-percent { font-size: 27px; }
   #toy-loader .tl-message { font-size: 13px; }
+  #toy-loader .tl-enter { margin-top: 14px; }
+  #toy-loader .tl-enter button { font-size: 12px; padding: 8px 12px; }
   #toy-loader .tl-z { left: 77%; bottom: 96%; height: 45px; }
   #toy-loader .tl-z span:nth-child(n) { font-size: 11px; }
 }
@@ -180,5 +226,9 @@ html:has(#toy-loader) body {
   html #toy-loader,
   html #toy-loader.toy-loader--leaving {
     transition: opacity 300ms ease !important;
+  }
+  #toy-loader .tl-enter {
+    transform: none;
+    transition: opacity 200ms ease;
   }
 }

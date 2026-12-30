@@ -56,13 +56,13 @@ export default function Nav() {
     `nav-link relative px-3.5 py-2 text-[15px] transition-colors max-[720px]:px-1 max-[720px]:py-3 ${
       active === id
         ? "nav-link-active text-text"
-        : "text-muted hover:text-text"
+        : "text-[#4F3C30] hover:text-text"
     }`;
 
   return (
     <header
-      className={`nav sticky top-0 z-50 border-b bg-bg/86 backdrop-blur-[12px] transition-[border-color] duration-200 ${
-        scrolled ? "border-line" : "border-transparent"
+      className={`nav sticky top-0 z-50 border-b bg-wall transition-[border-color] duration-200 ${
+        scrolled ? "border-[#B9A994]" : "border-transparent"
       }`}
     >
       <div className="wrap relative flex h-[74px] items-center justify-between">
@@ -72,7 +72,7 @@ export default function Nav() {
           aria-label="Fatin Nooraina, home"
           onClick={closeMenu}
         >
-          <span className="grid size-8 place-items-center self-center rounded-full border border-brown font-sans text-[11px] font-semibold tracking-[0.04em] text-brown">
+          <span className="grid size-8 place-items-center self-center rounded-full border border-text font-sans text-[11px] font-semibold tracking-[0.04em] text-text">
             FN
           </span>
           Fatin Nooraina
@@ -80,7 +80,7 @@ export default function Nav() {
 
         <button
           type="button"
-          className="hidden size-[42px] items-center justify-center rounded-full border border-tan bg-transparent max-[720px]:inline-flex"
+          className="hidden size-[42px] items-center justify-center rounded-full border border-brown bg-transparent max-[720px]:inline-flex"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           aria-controls="navLinks"
@@ -92,7 +92,7 @@ export default function Nav() {
         <nav
           id="navLinks"
           aria-label="Primary"
-          className={`flex items-center gap-1 max-[720px]:absolute max-[720px]:top-[74px] max-[720px]:right-0 max-[720px]:left-0 max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:gap-1 max-[720px]:border-b max-[720px]:border-line max-[720px]:bg-bg max-[720px]:px-5 max-[720px]:pt-3 max-[720px]:pb-5 ${
+          className={`flex items-center gap-1 max-[720px]:absolute max-[720px]:top-[74px] max-[720px]:right-0 max-[720px]:left-0 max-[720px]:flex-col max-[720px]:items-stretch max-[720px]:gap-1 max-[720px]:border-b max-[720px]:border-[#B9A994] max-[720px]:bg-wall max-[720px]:px-5 max-[720px]:pt-3 max-[720px]:pb-5 ${
             menuOpen ? "max-[720px]:flex" : "max-[720px]:hidden"
           }`}
         >

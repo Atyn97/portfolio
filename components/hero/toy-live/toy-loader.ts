@@ -1,3 +1,9 @@
+import {
+  disableToySound,
+  enableToySound,
+  playLoaderMeow,
+} from "./sound";
+
 export type LoaderStage = "modules" | "fonts" | "scene" | "shaders" | "frame";
 export type FontPart = "webfonts" | "letters" | "pill" | "walltext";
 
@@ -128,6 +134,8 @@ export function createToyLoader(
   let raf = 0;
   let wakeTimer = 0;
   let fadeTimer = 0;
+  let chooseTimer = 0;
+  let choosing = false;
   let finishing = false;
   let last = performance.now();
   let timedOut = false;
@@ -184,6 +192,13 @@ export function createToyLoader(
     if (e.cancelable) e.preventDefault();
   };
   const preventKeys = (e: KeyboardEvent) => {
+    const target = e.target;
+    if (
+      target instanceof HTMLElement &&
+      target.closest("#toy-loader button")
+    ) {
+      return;
+    }
     if (
       ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Spacebar"].includes(
         e.key,
@@ -321,10 +336,13 @@ export function createToyLoader(
     clearTimeout(safety);
     clearTimeout(wakeTimer);
     clearTimeout(fadeTimer);
+    clearTimeout(chooseTimer);
     mutations.disconnect();
     resources?.disconnect();
     canvasWatch?.disconnect();
     canvasWatch = null;
+    soundBtn?.removeEventListener("click", onSoundClick);
+    quietBtn?.removeEventListener("click", onQuietClick);
   }
 
   function cleanup(finished: boolean) {
@@ -345,10 +363,20 @@ export function createToyLoader(
     }
   }
 
+  const soundBtn = root.querySelector(".tl-enter-sound");
+  const quietBtn = root.querySelector(".tl-enter-quiet");
+
+  function setEnterEnabled(on: boolean) {
+    if (soundBtn instanceof HTMLButtonElement) soundBtn.disabled = !on;
+    if (quietBtn instanceof HTMLButtonElement) quietBtn.disabled = !on;
+  }
+
   function fade() {
     if (leaving || removed) return;
     leaving = true;
+    choosing = false;
     clearTimeout(safety);
+    clearTimeout(chooseTimer);
     root.classList.add("toy-loader--leaving");
     root.setAttribute("aria-hidden", "true");
     fadeTimer = window.setTimeout(
@@ -357,16 +385,39 @@ export function createToyLoader(
     );
   }
 
+  function enterQuietly() {
+    if (leaving || removed) return;
+    disableToySound();
+    fade();
+  }
+
+  async function enterWithSound() {
+    if (leaving || removed || !choosing) return;
+    choosing = false;
+    clearTimeout(chooseTimer);
+    setEnterEnabled(false);
+    try {
+      await enableToySound();
+      await playLoaderMeow();
+    } catch {
+      /* missing audio must never trap the visitor */
+    }
+    fade();
+  }
+
+  function showChoice() {
+    if (leaving || removed || choosing) return;
+    choosing = true;
+    root.classList.add("toy-loader--awake", "toy-loader--choose");
+    setEnterEnabled(true);
+    if (!hold) chooseTimer = window.setTimeout(enterQuietly, 4000);
+  }
+
   function finish() {
     if (finishing || leaving || removed || hold) return;
     finishing = true;
     clearTimeout(safety);
-    if (motion.matches) {
-      fade();
-      return;
-    }
-    root.classList.add("toy-loader--awake");
-    wakeTimer = window.setTimeout(fade, 480);
+    showChoice();
   }
 
   function tick(now: number) {
@@ -383,8 +434,8 @@ export function createToyLoader(
       }
       if (ready && displayed > 99.5) displayed = 100;
       if (ready && displayed === 100 && now - started >= MIN_DISPLAY) finish();
-    } else if (held === 100 && ready && !motion.matches) {
-      root.classList.add("toy-loader--awake");
+    } else if (held === 100 && ready) {
+      showChoice();
     }
     paint();
   }
@@ -412,10 +463,23 @@ export function createToyLoader(
     if (!leaving) fade();
   }
 
+  const onSoundClick = () => {
+    void enterWithSound();
+  };
+  const onQuietClick = () => {
+    enterQuietly();
+  };
+  soundBtn?.addEventListener("click", onSoundClick);
+  quietBtn?.addEventListener("click", onQuietClick);
+
   const safety = hold
     ? 0
     : window.setTimeout(() => {
         if (removed || leaving) return;
+        if (choosing) {
+          enterQuietly();
+          return;
+        }
         if (ready) {
           fade();
         } else {

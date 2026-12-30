@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { startCatNames } from "./catNames";
+import { refreshToySoundUi, startToySound, toggleToySound } from "./sound";
 import { startSpeechBubble } from "./speechBubble";
 import { waitForToyLoader, waitForToyLoaderGone } from "./toy-loader";
 
@@ -36,6 +37,7 @@ export default function ToyLiveHero() {
     let destroy: (() => void) | undefined;
     let stopSpeech: (() => void) | undefined;
     let stopNames: (() => void) | undefined;
+    const stopSound = startToySound();
     const speechAbort = new AbortController();
 
     const start = async () => {
@@ -71,6 +73,7 @@ export default function ToyLiveHero() {
         stopNames = startCatNames(scene);
         await waitForToyLoaderGone();
         if (cancelled) return;
+        refreshToySoundUi();
         await waitForHeroVisible(speechAbort.signal);
         if (cancelled || !bubbleRef.current) return;
         stopSpeech = startSpeechBubble(bubbleRef.current, scene);
@@ -92,6 +95,7 @@ export default function ToyLiveHero() {
       speechAbort.abort();
       stopSpeech?.();
       stopNames?.();
+      stopSound();
       destroy?.();
     };
   }, []);
@@ -115,6 +119,21 @@ export default function ToyLiveHero() {
           <span className="toy-speech-tail" aria-hidden="true" />
         </div>
       </div>
+      <button
+        type="button"
+        className="toy-sound-toggle"
+        aria-pressed="false"
+        aria-label="Turn sound on"
+        onClick={() => {
+          void toggleToySound();
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path className="toy-sound-wave" d="M4.5 9.5h3.2L12 6.2v11.6L7.7 14.5H4.5z" />
+          <path className="toy-sound-on" d="M15.2 9.1a3.4 3.4 0 0 1 0 5.8" />
+          <path className="toy-sound-off" d="M15.1 9.2 19 13.1M19 9.2l-3.9 3.9" />
+        </svg>
+      </button>
     </>
   );
 }

@@ -233,6 +233,14 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
     return 0;
   }
 
+  function surfaceNameAt(x, z) {
+    const y = surfaceYAt(x, z);
+    if (y === 0.78) return 'desk';
+    if (y === 0.4075) return 'shelf';
+    if (y === 0.034) return 'rug';
+    return 'floor';
+  }
+
   function nearestValid(x, z, preferY) {
     collectObstacles();
     const startY = (preferY ?? surfaceYAt(x, z)) + HALF;
@@ -375,6 +383,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
 
     dragging = true;
     hovering = true;
+    window.dispatchEvent(new CustomEvent('toy:cube-picked'));
     pointerId = e.pointerId;
     lastX = e.clientX;
     lastY = e.clientY;
@@ -498,6 +507,14 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
         cube.rotation.z = 0;
         tiltX = 0;
         tiltZ = 0;
+        const dist = dropFrom.distanceTo(dropTo);
+        const dur = gliding ? GLIDE_T : DROP_T;
+        window.dispatchEvent(new CustomEvent('toy:cube-landed', {
+          detail: {
+            surface: surfaceNameAt(dropTo.x, dropTo.z),
+            speed: dist / Math.max(dur, 0.05),
+          },
+        }));
         if (!bouncing) return;
       } else {
         return;

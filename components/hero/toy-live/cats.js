@@ -477,33 +477,70 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
     return p.applyMatrix4(c.cat.matrixWorld).distanceTo(raycaster.ray.origin);
   }
 
+  function aim(x, y, r) {
+    ndc.set((x - r.left) / r.width * 2 - 1, -(y - r.top) / r.height * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+  }
+
+  function catHit(c) {
+    let d = boxHit(c, c.box);
+    if (c.active) {
+      // Include the cat's current animated extent.
+      const inv = c.cat.matrixWorld.clone().invert();
+      const current = new THREE.Box3().setFromObject(c.cat);
+      const corners = new THREE.Box3();
+      for (const x of [current.min.x, current.max.x])
+        for (const y of [current.min.y, current.max.y])
+          for (const z of [current.min.z, current.max.z])
+            corners.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(inv));
+      d = Math.min(d, boxHit(c, corners));
+    }
+    return d;
+  }
+
   function pick(e) {
     const target = e.target;
     if (target && target.closest && target.closest('a, button, input, select, textarea, .nav')) return null;
     const r = canvas.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
-    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     camera.updateMatrixWorld();
     scene.updateMatrixWorld();
-    raycaster.setFromCamera(ndc, camera);
+    aim(e.clientX, e.clientY, r);
 
     let best = null, bestD = Infinity;
     for (const c of cats) {
-      let d = boxHit(c, c.box);
-      if (c.active) {
-        // Include the cat's current animated extent.
-        const inv = c.cat.matrixWorld.clone().invert();
-        const current = new THREE.Box3().setFromObject(c.cat);
-        const corners = new THREE.Box3();
-        for (const x of [current.min.x, current.max.x])
-          for (const y of [current.min.y, current.max.y])
-            for (const z of [current.min.z, current.max.z])
-              corners.expandByPoint(new THREE.Vector3(x, y, z).applyMatrix4(inv));
-        d = Math.min(d, boxHit(c, corners));
-      }
+      const d = catHit(c);
       if (d < bestD) { best = c; bestD = d; }
     }
     return best;
+  }
+
+  // One petting per hover visit: after the cursor enters a cat, it must clearly
+  // leave her before hovering can pet her again. The margin ignores edge jitter.
+  const LEAVE_MARGIN = 14;
+  const latched = new Set();
+  function releaseLeftCats(e, over) {
+    if (!latched.size) return;
+    const r = canvas.getBoundingClientRect();
+    camera.updateMatrixWorld();
+    scene.updateMatrixWorld();
+    for (const c of latched) {
+      if (c === over) continue;
+      let near = false;
+      aim(e.clientX, e.clientY, r);
+      if (catHit(c) < Infinity) near = true;
+      for (let i = 0; i < 8 && !near; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        aim(e.clientX + Math.cos(a) * LEAVE_MARGIN, e.clientY + Math.sin(a) * LEAVE_MARGIN, r);
+        if (boxHit(c, c.box) < Infinity) near = true;
+      }
+      if (!near) latched.delete(c);
+    }
+  }
+  function hoverPet(c) {
+    if (!c || latched.has(c)) return;
+    latched.add(c);
+    trigger(c);
   }
 
   const catIds = { ginger: 'waffle', grey: 'cookie', brown: 'tiramisu' };
@@ -552,7 +589,8 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
     if (e.pointerType === 'touch') return;
     if (document.body.classList.contains('toy-cube-drag')) return;
     const c = pick(e);
-    if (c && c !== hovered) trigger(c);
+    releaseLeftCats(e, c);
+    if (c && c !== hovered) hoverPet(c);
     hovered = c;
     cursor(!!c);
   }, listen);
@@ -560,11 +598,13 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;
     if (document.body.classList.contains('toy-cube-drag')) return;
-    trigger(pick(e));
+    if (e.pointerType === 'touch') trigger(pick(e));
+    else hoverPet(pick(e));
   }, listen);
 
   const clear = () => { hovered = null; cursor(false); };
-  document.documentElement.addEventListener('pointerleave', clear, signal ? { signal } : undefined);
+  document.documentElement.addEventListener('pointerleave', () => { latched.clear(); clear(); }, signal ? { signal } : undefined);
+  // Losing focus keeps the latch: the cursor may still be resting on the cat.
   window.addEventListener('blur', clear, signal ? { signal } : undefined);
 
   function step(dt, reduce) {

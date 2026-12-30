@@ -309,6 +309,10 @@ export async function createWallText({ scene, camera, canvas, reduceMotion, sign
   const anchors = buttons.map((b) => b.anchor).filter(Boolean);
   function anchorAt(target) { return buttons.find((b) => b.anchor && (target === b.anchor || b.anchor.contains(target))); }
 
+  // Sound cues only; listeners never hold up the animation or the action.
+  function cue(b, type) {
+    window.dispatchEvent(new CustomEvent('toy:button-' + type, { detail: { button: b.kind === 'dark' ? 'work' : 'cv' } }));
+  }
   function pressDown(b) {
     if (b.phase === 'release' || b.phase === 'wait') return;
     b.phase = 'down'; b.t = 0; b.from = b.press;
@@ -349,7 +353,7 @@ export async function createWallText({ scene, camera, canvas, reduceMotion, sign
       if (document.body.classList.contains('toy-cube-drag')) return;
       const b = anchorAt(a);
       if (!b) return;
-      if (reduceMotion.matches) { activate(b); return; }
+      if (reduceMotion.matches) { activate(b); cue(b, 'press'); cue(b, 'release'); return; }
       // keyboard activation (detail 0) or a click that did not go through pointerdown
       if (b.phase === 'idle') { pressDown(b); b.phase = 'down'; b.fireAfterDown = true; }
       else if (b.phase === 'held' || b.phase === 'down') { b.wantAction = true; b.released = true; }
@@ -362,9 +366,16 @@ export async function createWallText({ scene, camera, canvas, reduceMotion, sign
     };
     a.addEventListener('pointerup', up, listen);
     a.addEventListener('pointercancel', (e) => { const b = anchorAt(a); if (b && b.pointerHeld) { b.pointerHeld = false; b.released = true; b.wantAction = false; } }, listen);
-    a.addEventListener('pointerenter', () => { const b = anchorAt(a); if (b) b.hoverTarget = 1; canvas.style.cursor = 'pointer'; }, listen);
+    a.addEventListener('pointerenter', (e) => {
+      const b = anchorAt(a); if (b) b.hoverTarget = 1; canvas.style.cursor = 'pointer';
+      if (b && !b.soundHover && e.pointerType !== 'touch' && !e.buttons && !document.body.classList.contains('toy-cube-drag')) {
+        b.soundHover = true;
+        cue(b, 'hover');
+      }
+    }, listen);
     a.addEventListener('pointerleave', (e) => {
       const b = anchorAt(a); if (!b) return;
+      b.soundHover = false;
       b.hoverTarget = 0; canvas.style.cursor = '';
       if (b.pointerHeld) { b.pointerHeld = false; b.released = true; b.wantAction = false; }
     }, listen);
@@ -388,6 +399,8 @@ export async function createWallText({ scene, camera, canvas, reduceMotion, sign
         b.press = b.from + (1 - b.from) * easeIn(u);
         if (u >= 1) {
           b.press = 1;
+          b.soundPressed = true;
+          cue(b, 'press');
           if (b.fireAfterDown) { b.fireAfterDown = false; b.phase = 'release'; b.t = 0; b.from = 1; b.action = () => activate(b); }
           else b.phase = 'held';
         }
@@ -403,6 +416,8 @@ export async function createWallText({ scene, camera, canvas, reduceMotion, sign
         b.t += dt;
         const u = Math.min(1, b.t / UP_T);
         b.press = b.from * (1 - easeOutBack(u));
+        // By 40% of the spring-back the button is nearly out again.
+        if (b.soundPressed && u >= 0.4) { b.soundPressed = false; cue(b, 'release'); }
         if (u >= 1) {
           b.press = 0;
           b.phase = 'idle';

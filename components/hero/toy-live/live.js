@@ -640,9 +640,9 @@ export function createLiveScreens(s, reduce) {
   return {
     /** true while she is actively typing (used to sync the hand animation) */
     typing: () => !code.done,
-    update(dt, time) {
+    update(dt, time, resting = false) {
       if (reduce) return;
-      advanceCode(code, dt);
+      if (!resting) advanceCode(code, dt);
       acc += dt;
       if (acc < 1 / FPS) return;
       acc = acc % (1 / FPS);

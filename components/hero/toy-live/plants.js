@@ -9,9 +9,9 @@ const DESK_BOX = new THREE.Box3(
 );
 
 const PLANTS = [
-  { name: 'deskPlant', maxAngle: 0.18, hitPad: 0.07 },
-  { name: 'shelfPlant', maxAngle: 0.18, hitPad: 0.07 },
-  { name: 'monsteraPlant', maxAngle: 0.12, hitPad: 0.1, clampWorld: true },
+  { name: 'deskPlant', id: 'desk', maxAngle: 0.18, hitPad: 0.07 },
+  { name: 'shelfPlant', id: 'shelf', maxAngle: 0.18, hitPad: 0.07 },
+  { name: 'monsteraPlant', id: 'monstera', maxAngle: 0.12, hitPad: 0.1, clampWorld: true },
 ];
 
 function shown(obj) {
@@ -119,6 +119,39 @@ export function setupPlants({ scene, camera, renderer }) {
   let setCursor = false;
   let lastX = 0;
   let lastY = 0;
+  // Cursor tracking for the rustle sound only; the sway does not use it.
+  const trail = { x: 0, y: 0, t: -1, speed: 0, step: 0, plant: null, soundX: 0, soundY: 0 };
+
+  function trackCursor(e) {
+    const now = e.timeStamp;
+    const gap = now - trail.t;
+    trail.step = trail.t < 0 ? Infinity : Math.hypot(e.clientX - trail.x, e.clientY - trail.y);
+    if (trail.t < 0 || gap > 250) {
+      trail.speed = 0;
+      // Measure any new movement from where the cursor came to rest.
+      trail.soundX = trail.x;
+      trail.soundY = trail.y;
+    } else if (trail.step > 0) {
+      const v = (trail.step / Math.max(gap, 8)) * 1000;
+      trail.speed = trail.speed ? trail.speed * 0.5 + v * 0.5 : v;
+    }
+    if (trail.step > 0 || trail.t < 0) trail.t = now;
+    trail.x = e.clientX;
+    trail.y = e.clientY;
+  }
+
+  function touchDetail(plant, e) {
+    const tap = e.type === 'pointerdown';
+    const fresh = tap || trail.plant !== plant;
+    const travel = Math.hypot(e.clientX - trail.soundX, e.clientY - trail.soundY);
+    const resting = !tap && (trail.step === 0 || (!fresh && travel <= 6));
+    if (!resting) {
+      trail.plant = plant;
+      trail.soundX = e.clientX;
+      trail.soundY = e.clientY;
+    }
+    return { name: plant.name, plant: plant.id, speed: tap ? null : Math.round(trail.speed), resting };
+  }
 
   function cursor(on) {
     if (on) {
@@ -216,7 +249,7 @@ export function setupPlants({ scene, camera, renderer }) {
     plant.moving = true;
     lastX = e.clientX;
     lastY = e.clientY;
-    window.dispatchEvent(new CustomEvent('toy:plant-touched', { detail: { name: plant.name } }));
+    window.dispatchEvent(new CustomEvent('toy:plant-touched', { detail: touchDetail(plant, e) }));
   }
 
   function applyStem(leaf) {
@@ -319,10 +352,11 @@ export function setupPlants({ scene, camera, renderer }) {
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     if (document.body.classList.contains('toy-cube-drag')) return;
+    trackCursor(e);
     const hit = pick(e);
     hovered = hit;
     cursor(!!hit);
-    if (!hit) return;
+    if (!hit) { trail.plant = null; return; }
     const moved = Math.hypot(e.clientX - lastX, e.clientY - lastY) > 6;
     if (!hit.plant.moving || moved) touch(hit, e);
   }, listen);
@@ -338,6 +372,7 @@ export function setupPlants({ scene, camera, renderer }) {
     cursor(false);
   };
   document.documentElement.addEventListener('pointerleave', clear, signal ? { signal } : undefined);
+  document.documentElement.addEventListener('pointerleave', () => { trail.plant = null; }, listen);
   window.addEventListener('blur', clear, signal ? { signal } : undefined);
 
   function update(dt) {

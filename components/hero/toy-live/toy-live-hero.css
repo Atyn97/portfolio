@@ -681,3 +681,51 @@ body.toy-cube-drag #gl {
     animation: none;
   }
 }
+
+.toy-sound-toggle {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d8c3a5;
+  border-radius: 50%;
+  background: #fbf9f6;
+  color: #3b2a20;
+  box-shadow: 0 4px 14px rgba(59, 42, 32, 0.1);
+  cursor: pointer;
+}
+html.toy-loading .toy-sound-toggle,
+html:has(#toy-loader) .toy-sound-toggle { display: none; }
+.toy-sound-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toy-sound-toggle .toy-sound-wave { fill: currentColor; stroke: none; }
+.toy-sound-toggle .toy-sound-on { display: none; }
+.toy-sound-toggle.is-on {
+  background: #8b5e3c;
+  border-color: #8b5e3c;
+  color: #fbf9f6;
+}
+.toy-sound-toggle.is-on .toy-sound-on { display: inline; }
+.toy-sound-toggle.is-on .toy-sound-off { display: none; }
+.toy-sound-toggle:focus-visible {
+  outline: 2px solid #6e4729;
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .toy-sound-toggle {
+    right: 14px;
+    bottom: 14px;
+  }
+}

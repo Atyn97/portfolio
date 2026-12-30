@@ -8,7 +8,9 @@ import {
   registerToyLoader,
   unregisterToyLoader,
 } from "./toy-loader";
+import { refreshToySoundUi, startToySound } from "./sound";
 import "./loader.css";
+import "./toy-live-hero.css";
 
 preload("/loader-assets/bed.webp", {
   as: "image",
@@ -22,7 +24,7 @@ preload("/loader-assets/cat-sleeping.webp", {
 });
 
 function resetLoaderRoot(root: HTMLElement) {
-  root.classList.remove("toy-loader--leaving", "toy-loader--awake");
+  root.classList.remove("toy-loader--leaving", "toy-loader--awake", "toy-loader--choose");
   root.removeAttribute("aria-hidden");
   const bar = root.querySelector('[role="progressbar"]');
   const fill = root.querySelector(".tl-fill");
@@ -44,14 +46,19 @@ export default function ToyLoader() {
     const root = rootRef.current;
     if (!root) return;
     resetLoaderRoot(root);
+    const stopSound = startToySound();
     const controller = createToyLoader(root, () => {
       markToyLoaderFinished();
       setVisible(false);
+      refreshToySoundUi();
     });
     registerToyLoader(controller);
     return () => {
       controller.dispose();
       unregisterToyLoader(controller);
+      stopSound();
+      refreshToySoundUi();
+      requestAnimationFrame(() => refreshToySoundUi());
     };
   }, []);
 
@@ -112,6 +119,14 @@ export default function ToyLoader() {
               <div className="tl-fill" />
             </div>
             <p className="tl-message">Shh, the cat is sleeping…</p>
+            <div className="tl-enter">
+              <button type="button" className="tl-enter-sound">
+                Enter with sound
+              </button>
+              <button type="button" className="tl-enter-quiet">
+                Enter quietly
+              </button>
+            </div>
           </div>
         </div>
       </div>

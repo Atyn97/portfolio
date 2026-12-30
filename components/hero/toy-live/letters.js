@@ -68,6 +68,8 @@ export async function createLetters({ scene, camera, canvas, reduceMotion, signa
           rot: new THREE.Vector3(), rotVel: new THREE.Vector3(), rotTarget: new THREE.Vector3(),
           phase: letters.length * 1.37 + li * 0.6,
           push: new THREE.Vector3(),
+          soundId: String(letters.length),
+          soundMoving: false,
         };
         letters.push(L2);
         lineLetters.push(L2);
@@ -204,6 +206,22 @@ export async function createLetters({ scene, camera, canvas, reduceMotion, signa
       }
       m.position.set(l.home.x + l.pos.x + bx, l.home.y + l.pos.y + by, l.pos.z + bz);
       m.rotation.set(rx + l.rot.x, ry + l.rot.y, rz + l.rot.z);
+      if (!reduce) {
+        const disp = l.pos.length();
+        const speed = l.vel.length();
+        const pushed = l.push.length() > 0.012 * S || disp > 0.04 * S;
+        if (pushed && !l.soundMoving) {
+          l.soundMoving = true;
+          window.dispatchEvent(new CustomEvent('toy:letter-scrape', {
+            detail: { id: l.soundId, speed, size: disp },
+          }));
+        } else if (l.soundMoving && !pushed && disp < 0.014 * S && speed < 0.12) {
+          l.soundMoving = false;
+          window.dispatchEvent(new CustomEvent('toy:letter-tock', {
+            detail: { id: l.soundId, speed },
+          }));
+        }
+      }
     }
   }
 

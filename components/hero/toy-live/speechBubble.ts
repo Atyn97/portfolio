@@ -5,6 +5,12 @@ const SECOND_AFTER_MS = 3500;
 const HIDE_MS = 250;
 const FIRST_TEXT = "You can pet the cats, they won't bite! 🐾";
 const SECOND_TEXT = "You can play with my Rubik's cube too! Drag it anywhere you like.";
+const CUBE_TEXT = {
+  invite: "Put it on my table and I'll solve it for you!",
+  done: "Done, here you go!",
+};
+
+type Kind = "first" | "second" | "cube";
 
 type SceneApi = {
   projectSpeechAnchor: () => { x: number; y: number; visible: boolean } | null;
@@ -41,7 +47,7 @@ export function startSpeechBubble(
 
   const firstDone = sessionStorage.getItem(FIRST_KEY) === "1";
   const secondDone = sessionStorage.getItem(SECOND_KEY) === "1";
-  if (firstDone && secondDone) return () => {};
+  const tipsDone = firstDone && secondDone;
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const textEl = bubble.querySelector(".toy-speech-text");
@@ -51,7 +57,7 @@ export function startSpeechBubble(
   let raf = 0;
   let shown = false;
   let hiding = false;
-  let which: "first" | "second" | null = null;
+  let which: Kind | null = null;
   let firstDismissed = firstDone;
   let secondDismissed = secondDone;
   let petted = false;
@@ -109,7 +115,13 @@ export function startSpeechBubble(
   };
 
   const show = (kind: "first" | "second") => {
-    if (stopped || shown || hiding) return;
+    if (stopped) return;
+    if (kind === "first" && !firstDismissed && which === "cube") {
+      // Wait for the cube bubble to finish.
+      timer = window.setTimeout(() => show("first"), SHOW_AFTER_MS);
+      return;
+    }
+    if (shown || hiding) return;
     if (kind === "first" && firstDismissed) return;
     if (kind === "second") {
       if (secondDismissed || cubeMoved || scene.cubeMoved?.() || portraitView()) return;
@@ -194,9 +206,46 @@ export function startSpeechBubble(
     else if (!portraitView()) scheduleSecond();
   };
 
-  window.addEventListener("toy:cat-petted", onPet);
-  window.addEventListener("toy:cube-moved", onCube);
-  window.addEventListener("resize", onResize);
+  // Cube-solving bubbles take over the same bubble and ignore the dismissed tips.
+  const onCubeSpeech = (event: Event) => {
+    if (stopped) return;
+    const say = (event as CustomEvent<{ say: keyof typeof CUBE_TEXT | null }>).detail?.say;
+    if (say && CUBE_TEXT[say]) {
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(secondTimer);
+      cancelAnimationFrame(raf);
+      which = "cube";
+      shown = true;
+      hiding = false;
+      setText(CUBE_TEXT[say]);
+      bubble.hidden = false;
+      bubble.classList.toggle("is-reduced", reduceMotion.matches);
+      bubble.classList.remove("is-hiding");
+      requestAnimationFrame(() => {
+        if (!stopped && shown && !hiding && which === "cube") bubble.classList.add("is-visible");
+      });
+      place();
+      return;
+    }
+    if (!shown || which !== "cube" || hiding) return;
+    hiding = true;
+    bubble.classList.add("is-hiding");
+    bubble.classList.remove("is-visible");
+    hideTimer = window.setTimeout(() => {
+      finishHide();
+      if (!firstDismissed && !tipsDone) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => show("first"), SHOW_AFTER_MS);
+      }
+    }, reduceMotion.matches ? 0 : HIDE_MS);
+  };
+
+  window.addEventListener("toy:cube-speech", onCubeSpeech);
+  if (!tipsDone) {
+    window.addEventListener("toy:cat-petted", onPet);
+    window.addEventListener("toy:cube-moved", onCube);
+    window.addEventListener("resize", onResize);
+  }
   if (!firstDismissed) timer = window.setTimeout(() => show("first"), SHOW_AFTER_MS);
 
   return () => {
@@ -205,6 +254,8 @@ export function startSpeechBubble(
     window.clearTimeout(secondTimer);
     window.clearTimeout(hideTimer);
     cancelAnimationFrame(raf);
+    if (which === "cube") finishHide();
+    window.removeEventListener("toy:cube-speech", onCubeSpeech);
     window.removeEventListener("toy:cat-petted", onPet);
     window.removeEventListener("toy:cube-moved", onCube);
     window.removeEventListener("resize", onResize);

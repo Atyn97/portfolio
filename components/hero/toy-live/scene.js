@@ -8,6 +8,7 @@ import { createCatReactions } from './cats.js';
 import { setupPlants } from './plants.js';
 import { setupCube } from './cube.js';
 import { createHijab } from './hijab.js';
+import { createCubeLayers, rigArm, createCubeSolver } from './cubeSolve.js';
 
 // Toy-style live hero: smooth primitives, matte materials, live screens, intro written on the wall (HTML locked to a wall rectangle).
 
@@ -318,7 +319,7 @@ export function init(canvas, loader = null) {
         keys.push(m);
       }
     }
-    ball(0.045, mat('#E9DCCB', { roughness: 0.5 }), root, [DX + 0.56, DESK_TOP + 0.025, -1.7], [0.8, 0.55, 1.25]);
+    ball(0.045, mat('#E9DCCB', { roughness: 0.5 }), root, [DX + 0.56, DESK_TOP + 0.025, -1.7], [0.8, 0.55, 1.25]).name = 'deskMouse';
   }
 
   // desk lamp (right), mug with steam, small plant
@@ -454,6 +455,8 @@ export function init(canvas, loader = null) {
 
   let bookshelf = null;
   let cubeDrag = null;
+  let cubeLayers = null;
+  let cubeSolver = null;
   // ---------------------------------------------------------------- room fill (30 Dec): burgundy rug, grey + brown cats, low bookshelf, floor plant
   // All static. Built from the same rounded primitives and cached materials as the rest of the scene.
   {
@@ -563,23 +566,41 @@ export function init(canvas, loader = null) {
       cube.position.set(0.95, 0.4075 + 0.065, 0.02);
       cube.rotation.y = 0.35;
       shelf.add(cube);
-      rbox(0.13, 0.13, 0.13, 0.012, mat('#2B2826', { roughness: 0.5 }), cube, [0, 0, 0], 3);
-      const face = [['#F3E9DA', 0], ['#C8453A', 1], ['#D9A85C', 2], ['#6F8F4E', 3], ['#4A78B5', 4], ['#E08A3C', 5]];
-      const put = (col, fx, fy, fz, ux, uy) => {
-        const m = mesh(new THREE.PlaneGeometry(0.032, 0.032), mat(col, { roughness: 0.45 }), cube);
-        m.position.set(fx, fy, fz);
-        m.castShadow = false;
-        return m;
-      };
-      const cols = ['#F3E9DA', '#C8453A', '#D9A85C', '#6F8F4E', '#4A78B5', '#E08A3C', '#C8453A', '#F3E9DA', '#6F8F4E'];
-      let k = 0;
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-        const c1 = cols[k % cols.length], c2 = cols[(k + 4) % cols.length], c3 = cols[(k + 2) % cols.length];
-        k++;
-        put(c1, a * 0.038, b * 0.038, 0.0662);
-        const s = put(c2, 0.0662, b * 0.038, a * 0.038); s.rotation.y = Math.PI / 2;
-        const u = put(c3, a * 0.038, 0.0662, b * 0.038); u.rotation.x = -Math.PI / 2;
+      // 26 small pieces so each layer can turn; built solved, then scrambled.
+      const pitch = 0.13 / 3;
+      const bodyGeo = new RoundedBoxGeometry(pitch, pitch, pitch, 2, 0.005);
+      const bodyMat = mat('#2B2826', { roughness: 0.5 });
+      const hs = 0.0172, cr = 0.005;
+      const tile = new THREE.Shape();
+      tile.moveTo(-hs + cr, -hs);
+      tile.lineTo(hs - cr, -hs); tile.quadraticCurveTo(hs, -hs, hs, -hs + cr);
+      tile.lineTo(hs, hs - cr); tile.quadraticCurveTo(hs, hs, hs - cr, hs);
+      tile.lineTo(-hs + cr, hs); tile.quadraticCurveTo(-hs, hs, -hs, hs - cr);
+      tile.lineTo(-hs, -hs + cr); tile.quadraticCurveTo(-hs, -hs, -hs + cr, -hs);
+      const tileGeo = new THREE.ShapeGeometry(tile, 3);
+      const faces = [
+        [[0, 1, 0], '#F3E9DA'], [[0, 0, 1], '#C8453A'], [[0, -1, 0], '#D9A85C'],
+        [[-1, 0, 0], '#6F8F4E'], [[1, 0, 0], '#4A78B5'], [[0, 0, -1], '#E08A3C'],
+      ].map(([n, col]) => ({ n: new THREE.Vector3(...n), m: mat(col, { roughness: 0.45 }) }));
+      const front = new THREE.Vector3(0, 0, 1);
+      const cubePieces = [];
+      for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+        if (!x && !y && !z) continue;
+        const piece = new THREE.Group();
+        piece.position.set(x * pitch, y * pitch, z * pitch);
+        mesh(bodyGeo, bodyMat, piece);
+        for (const { n, m } of faces) {
+          if (n.x * x + n.y * y + n.z * z !== 1) continue;
+          const s = mesh(tileGeo, m, piece);
+          s.name = 'cubeSticker';
+          s.position.copy(n).multiplyScalar(pitch / 2 + 0.0006);
+          s.quaternion.setFromUnitVectors(front, n);
+          s.castShadow = false;
+        }
+        cube.add(piece);
+        cubePieces.push(piece);
       }
+      cubeLayers = createCubeLayers(cube, cubePieces);
       root.attach(cube);
     }
 
@@ -957,6 +978,7 @@ export function init(canvas, loader = null) {
 
   // arms: from shoulders forward to the keyboard; separate groups so they can bob
   const armGroups = [];
+  const armRigs = [];
   {
     const blazer = mat(C.blazer, { roughness: 0.7 });
     const skin = mat(C.skin, { roughness: 0.58 });
@@ -967,13 +989,14 @@ export function init(canvas, loader = null) {
       const shoulder = [s * 0.28, 1.08, 0.0];
       const elbow = [s * 0.42, 0.82, -0.2];
       const wrist = [s < 0 ? s * 0.33 : s * 0.42, 0.85, -0.76];
-      limb(shoulder, elbow, 0.075, blazer, g);
-      limb(elbow, wrist, 0.062, blazer, g);
+      const upper = limb(shoulder, elbow, 0.075, blazer, g);
+      const fore = limb(elbow, wrist, 0.062, blazer, g);
       const hg = new THREE.Group();
       hg.position.set(s < 0 ? s * 0.31 : s * 0.40, 0.855, -0.82);
       g.add(hg);
       ball(0.075, skin, hg, [0, 0, 0], [1.0, 0.62, 1.2]);
       hands.push(hg);
+      armRigs.push(rigArm({ group: g, upper, fore, hand: hg, shoulder, elbow, side: s, jointMaterial: blazer }));
     }
   }
 
@@ -1027,6 +1050,7 @@ export function init(canvas, loader = null) {
     }
     camera.updateProjectionMatrix();
     if (bookshelf) bookshelf.visible = asp >= 0.9; // portrait/mobile: left floor is off-frame
+    if (cubeSolver) cubeSolver.setPortrait(asp < 0.9);
     if (cubeDrag) cubeDrag.setPortrait(asp < 0.9);
     if (cubeDrag) cubeDrag.onResize();
     if (letters) letters.setLayout(asp);
@@ -1054,10 +1078,16 @@ export function init(canvas, loader = null) {
   const plants = setupPlants({ scene, camera, renderer });
   const catReactions = createCatReactions({ scene, camera, canvas, reduceMotion, ginger: gingerCat, grey: greyCat, brown: brownCat, signal });
   cubeDrag = setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion, signal });
+  cubeSolver = createCubeSolver({ scene, camera, avatar, headG, arms: armRigs, layers: cubeLayers, cubeDrag, reduceMotion, signal, deskTop: DESK_TOP });
   layout();
 
   // ---------------------------------------------------------------- animation
   let time = 0;
+  // The avatar's own clock holds still while she solves the cube.
+  let avatarTime = 0;
+  let cycleShift = 0;
+  let sitUp = 0;      // 0..1, eases her out of a lean-back
+  let typeK = 1;      // typing motion amount, eased around a solve
   let typingActive = false;
   const tmp = new THREE.Vector3();
   function setTyping(next) {
@@ -1072,11 +1102,27 @@ export function init(canvas, loader = null) {
     const t = time;
     // typing cycle: every 6.5 s, a ~1.6 s pause where she leans back and glances at the big (code) monitor
     const CYC = 6.5;
-    const cyc = t % CYC;
+    const solving = cubeSolver.busy();
+    if (!solving && sitUp > 0) {
+      // Resume typing from an upright point in the cycle.
+      const held = (avatarTime + cycleShift) % CYC;
+      cycleShift += CYC - held;
+      sitUp = 0;
+    }
+    if (!reduce && !solving) avatarTime += dt;
+    const at = avatarTime;
+    const cyc = (at + cycleShift) % CYC;
     const easeK = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
     // pause window 4.6 .. 6.3, with 0.6 s eased ramps in and out
-    const pauseK = cyc < 4.6 ? 0 : cyc < 5.2 ? easeK((cyc - 4.6) / 0.6) : cyc < 5.7 ? 1 : cyc < 6.3 ? 1 - easeK((cyc - 5.7) / 0.6) : 0;
-    const resting = pauseK >= 0.5;
+    const leanK = cyc < 4.6 ? 0 : cyc < 5.2 ? easeK((cyc - 4.6) / 0.6) : cyc < 5.7 ? 1 : cyc < 6.3 ? 1 - easeK((cyc - 5.7) / 0.6) : 0;
+    if (solving) {
+      sitUp = leanK > 0 ? Math.min(1, sitUp + dt / 0.6) : 1;
+      typeK = Math.max(0, typeK - dt / 0.2);
+    } else {
+      typeK = Math.min(1, typeK + dt / 0.4);
+    }
+    const pauseK = sitUp > 0 ? leanK * (1 - easeK(sitUp)) : leanK;
+    const resting = pauseK >= 0.5 || solving;
     live.update(reduce ? 0 : dt, t, resting);
     if (!reduce) {
       ptr.x += (ptr.tx - ptr.x) * (1 - Math.exp(-dt * 3));
@@ -1100,11 +1146,13 @@ export function init(canvas, loader = null) {
       const active = live.typing() && !resting;
       setTyping(active);
       const RATE = 22; // rad/s -> ~3.5 presses per second per hand, slow and relaxed
+      const moving = active || (solving && typeK > 0 && live.typing() && leanK < 0.5);
+      const amp = easeK(typeK);
       armGroups.forEach((g, i) => {
         const ph = i * Math.PI; // alternating hands
         // smooth 0..1..0 curve (smoothstep of a raised sine), no sharp strike
-        const sn = 0.5 + 0.5 * Math.sin(t * RATE + ph);
-        const press = active ? sn * sn * (3 - 2 * sn) : 0;
+        const sn = 0.5 + 0.5 * Math.sin(at * RATE + ph);
+        const press = moving ? sn * sn * (3 - 2 * sn) * amp : 0;
         g.position.y = press * 0.04 - pauseK * 0.10; // ~60% of the old bob
         g.position.z = -pauseK * 0.15 - press * 0.008;
         g.rotation.x = 0;
@@ -1113,14 +1161,15 @@ export function init(canvas, loader = null) {
       avatar.rotation.x = pauseK * 0.14; // lean back
       avatar.position.z = AZ - FWD + pauseK * 0.07;
       // slight rhythmic shoulder/head sway while typing
-      const sway = active ? Math.sin(t * RATE * 0.5) : 0;
+      const sway = moving ? Math.sin(at * RATE * 0.5) * amp : 0;
       avatar.rotation.z = sway * 0.011;
-      avatar.position.y = active ? (0.5 + 0.5 * Math.sin(t * RATE * 0.5)) * 0.005 : 0;
-      headG.rotation.y = Math.sin(t * 0.4) * 0.03 + sway * 0.03 - pauseK * 0.12; // glance toward the big (code) monitor straight ahead
-      headG.rotation.x = Math.sin(t * 1.3) * 0.015 + (active ? (0.5 + 0.5 * sway) * 0.018 : 0) - pauseK * 0.08;
+      avatar.position.y = moving ? (0.5 + 0.5 * Math.sin(at * RATE * 0.5)) * 0.005 * amp : 0;
+      headG.rotation.y = Math.sin(at * 0.4) * 0.03 + sway * 0.03 - pauseK * 0.12; // glance toward the big (code) monitor straight ahead
+      headG.rotation.x = Math.sin(at * 1.3) * 0.015 + (moving ? (0.5 + 0.5 * sway) * 0.018 * amp : 0) - pauseK * 0.08;
       headG.rotation.z = pauseK * 0.05 + sway * 0.015;
+      cubeSolver.applyLook(false);
       // key flashes
-      const fi = active ? Math.floor(t * 9) % keys.length : -1;
+      const fi = active ? Math.floor(at * 9) % keys.length : -1;
       keys.forEach((m, j) => {
         const on = active && (j === fi || j === (fi * 7 + 3) % keys.length);
         m.material.color.set(on ? '#D9A85C' : C.key);
@@ -1147,12 +1196,17 @@ export function init(canvas, loader = null) {
       lampMats[1].emissiveIntensity = 1.8 + fl * 2;
     }
     if (reduce) setTyping(false);
+    if (reduce && solving) {
+      headG.rotation.set(0, 0, 0);
+      cubeSolver.applyLook(true);
+    }
     if (letters) letters.step(dt, t, reduce);
     if (wallText) wallText.step(Math.min(dt, 0.05));
     if (pill) pill.step(dt, t, reduce);
     catReactions.step(dt, reduce);
     plants.update(dt);
     cubeDrag.update(dt);
+    cubeSolver.update(dt, solving && sitUp >= 1 && typeK <= 0);
     renderer.render(scene, camera);
     if (letters) placeIntroPieces(); else lockIntro();
     if (wallText) wallText.placeOverlays();
@@ -1472,6 +1526,7 @@ export function init(canvas, loader = null) {
     catReactions.reset();
     catReactions.dispose();
     plants.dispose();
+    cubeSolver?.dispose();
     cubeDrag?.dispose();
     letters?.dispose();
     pill?.dispose();

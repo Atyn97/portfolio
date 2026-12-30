@@ -69,6 +69,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
   let lastY = 0;
   let surfaceY = homePos.y - HALF;
   let setCursor = false;
+  let locked = false;
 
   const surfaceNames = ['deskTop', 'shelfTop', 'rugTop', 'floor'];
   const blockerNames = [
@@ -122,9 +123,16 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
     return hits[0] || null;
   }
 
+  // An arm away from its typing pose never blocks the cube.
+  function movingArm(obj) {
+    for (let p = obj; p; p = p.parent) if (p.userData.noObstacle) return true;
+    return false;
+  }
+
   function visibleHit(hit) {
     const mat = hit.object.material;
     if (!mat || mat.visible === false) return false;
+    if (movingArm(hit.object)) return false;
     return shown(hit.object);
   }
 
@@ -157,6 +165,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
       obj.traverse((child) => {
         if (!child.isMesh || !shown(child)) return;
         if (child.material && child.material.visible === false) return;
+        if (movingArm(child)) return;
         _box.expandByObject(child);
       });
       if (_box.isEmpty()) continue;
@@ -362,7 +371,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
   }
 
   function onPointerDown(e) {
-    if (portrait || !cube.visible) return;
+    if (portrait || !cube.visible || locked) return;
     if (e.button != null && e.button !== 0) return;
     if (!hitCube(e)) return;
     e.preventDefault();
@@ -409,7 +418,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
   }
 
   function onPointerMove(e) {
-    if (portrait || !cube.visible) {
+    if (portrait || !cube.visible || locked) {
       hovering = false;
       if (!dragging) cursor('');
       return;
@@ -463,6 +472,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
       cursor('');
       return;
     }
+    if (locked) return;
     const step = Math.min(Math.max(dt, 0), 0.05);
     const reduce = reduceMotion.matches;
 
@@ -550,7 +560,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
       if (dragging) endDrag(null);
       hovering = false;
       cursor('');
-    } else if (!visibleOnScreen(restPos)) {
+    } else if (!locked && !visibleOnScreen(restPos)) {
       const spot = nearestValid(restPos.x, restPos.z, restPos.y - HALF);
       restPos.copy(spot);
       cube.position.copy(spot);
@@ -558,7 +568,7 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
   }
 
   function onResize() {
-    if (portrait || dragging || !moved) return;
+    if (portrait || dragging || locked || !moved) return;
     camera.updateMatrixWorld();
     if (!visibleOnScreen(restPos)) {
       const spot = nearestValid(restPos.x, restPos.z, restPos.y - HALF);
@@ -587,5 +597,27 @@ export function setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion
     onResize,
     dispose,
     hasMoved: () => moved,
+    // Hooks for the solving interaction (cubeSolve.js).
+    isHeld: () => dragging,
+    isSettled: () => !dragging && !dropping && !bouncing,
+    restPosition: () => restPos,
+    refreshObstacles: collectObstacles,
+    isFree: (p) => validSpot(p.x, p.y, p.z),
+    lock(on) {
+      locked = !!on;
+      lastTap = 0;
+      hovering = false;
+      hoverLift = 0;
+      tiltX = tiltZ = 0;
+      cursor('');
+      applyPose(restPos);
+    },
+    place(p, transient = false) {
+      if (!transient) {
+        restPos.copy(p);
+        surfaceY = p.y - HALF;
+      }
+      cube.position.copy(p);
+    },
   };
 }

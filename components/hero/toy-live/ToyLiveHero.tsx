@@ -2,6 +2,29 @@
 
 import { useEffect, useRef } from "react";
 import { startSpeechBubble } from "./speechBubble";
+import { waitForToyLoader, waitForToyLoaderGone } from "./toy-loader";
+
+function hideCanvasIfFallback(canvas: HTMLCanvasElement | null) {
+  if (canvas && document.body.classList.contains("no-gl")) {
+    canvas.style.visibility = "hidden";
+  }
+}
+
+function waitForHeroVisible(signal: AbortSignal) {
+  if (!document.body.classList.contains("no-gl")) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      observer.disconnect();
+      signal.removeEventListener("abort", finish);
+      resolve();
+    };
+    const observer = new MutationObserver(() => {
+      if (signal.aborted || !document.body.classList.contains("no-gl")) finish();
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    signal.addEventListener("abort", finish);
+  });
+}
 
 export default function ToyLiveHero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -11,32 +34,51 @@ export default function ToyLiveHero() {
     let cancelled = false;
     let destroy: (() => void) | undefined;
     let stopSpeech: (() => void) | undefined;
+    const speechAbort = new AbortController();
 
     const start = async () => {
       try {
-        await document.fonts.ready;
-      } catch {
-        /* fonts are optional for the scene */
-      }
-      if (cancelled || !canvasRef.current) return;
+        const loader = await waitForToyLoader();
+        if (cancelled) return;
+        await loader?.beforeLoad;
+        if (cancelled) return;
+        await loader?.gate(650);
+        if (cancelled) return;
 
-      try {
         const { init } = await import("./scene");
         if (cancelled || !canvasRef.current) return;
-        const scene = init(canvasRef.current);
+        loader?.set("modules", 1);
+        await loader?.gate();
+        if (cancelled || !canvasRef.current) return;
+
+        try {
+          await (loader ? loader.webFonts : document.fonts.ready);
+        } catch {
+          /* fonts are optional for the scene */
+        }
+        if (cancelled || !canvasRef.current) return;
+
+        const scene = init(canvasRef.current, loader);
         destroy = scene.destroy;
         if (cancelled) {
           destroy();
           destroy = undefined;
           return;
         }
-        document.body.classList.remove("no-gl");
-        if (bubbleRef.current) {
-          stopSpeech = startSpeechBubble(bubbleRef.current, scene);
-        }
+        hideCanvasIfFallback(canvasRef.current);
+        await waitForToyLoaderGone();
+        if (cancelled) return;
+        await waitForHeroVisible(speechAbort.signal);
+        if (cancelled || !bubbleRef.current) return;
+        stopSpeech = startSpeechBubble(bubbleRef.current, scene);
       } catch (e) {
         console.error(e);
-        if (!cancelled) document.body.classList.add("no-gl");
+        if (!cancelled) {
+          document.body.classList.add("no-gl");
+          hideCanvasIfFallback(canvasRef.current);
+          const loader = await waitForToyLoader();
+          loader?.fail();
+        }
       }
     };
 
@@ -44,6 +86,7 @@ export default function ToyLiveHero() {
 
     return () => {
       cancelled = true;
+      speechAbort.abort();
       stopSpeech?.();
       destroy?.();
     };

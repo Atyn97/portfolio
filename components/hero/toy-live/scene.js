@@ -44,12 +44,13 @@ const C = {
   key: '#E9DCCB',
 };
 
-export function init(canvas) {
+export function init(canvas, loader = null) {
   let letters = null;
   let wallText = null;
   let pill = null;
   let disposed = false;
   let raf = 0;
+  let firstFrameRaf = 0;
   const ac = new AbortController();
   const { signal } = ac;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1136,7 +1137,7 @@ export function init(canvas) {
     bottom: document.getElementById('introBottom'),
   };
 
-  createLetters({ scene, camera, canvas, reduceMotion, signal }).then((L) => {
+  const lettersReady = createLetters({ scene, camera, canvas, reduceMotion, signal }).then((L) => {
     if (disposed) { L.dispose(); return; }
     letters = L;
     const w = canvas.clientWidth || canvas.parentElement.clientWidth;
@@ -1147,10 +1148,10 @@ export function init(canvas) {
     if (disposed || e?.name === 'AbortError') return;
     console.error('3D intro letters failed, showing the flat intro instead', e);
     document.body.classList.add('letters-fallback');
-  });
+  }).finally(() => { if (!disposed) loader?.fontPart('letters'); });
 
   // ---------------------------------------------------------------- floating 3D availability pill
-  createPill({ scene, camera, canvas, reduceMotion, signal }).then((P) => {
+  const pillReady = createPill({ scene, camera, canvas, reduceMotion, signal }).then((P) => {
     if (disposed) { P.dispose(); return; }
     pill = P;
     camera.updateMatrixWorld();
@@ -1161,10 +1162,10 @@ export function init(canvas) {
   }).catch((e) => {
     if (disposed || e?.name === 'AbortError') return;
     console.error('3D availability pill failed, showing the flat pill instead', e);
-  });
+  }).finally(() => { if (!disposed) loader?.fontPart('pill'); });
 
   // ---------------------------------------------------------------- raised wall lettering + 3D buttons (later 30 Dec pass)
-  createWallText({ scene, camera, canvas, reduceMotion, signal }).then((W) => {
+  const wallTextReady = createWallText({ scene, camera, canvas, reduceMotion, signal }).then((W) => {
     if (disposed) { W.dispose(); return; }
     wallText = W;
     const w = canvas.clientWidth || canvas.parentElement.clientWidth;
@@ -1176,7 +1177,7 @@ export function init(canvas) {
   }).catch((e) => {
     if (disposed || e?.name === 'AbortError') return;
     console.error('3D wall lettering failed, showing the flat intro text instead', e);
-  });
+  }).finally(() => { if (!disposed) loader?.fontPart('walltext'); });
 
   // ---------------------------------------------------------------- intro locked to the wall
   // The HTML intro (#introHost) is mapped onto a rectangle on the wall plane with a CSS
@@ -1312,16 +1313,56 @@ export function init(canvas) {
 
   let last = performance.now();
   const manual = false;
+  let firstFrame = true;
   function loop(now) {
     if (manual || disposed) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    update(dt);
+    try {
+      update(dt);
+    } catch (e) {
+      if (loader && firstFrame) {
+        console.error(e);
+        loader.fail();
+        return;
+      }
+      throw e;
+    }
+    if (firstFrame) {
+      firstFrame = false;
+      firstFrameRaf = requestAnimationFrame(() => {
+        if (!disposed) loader?.firstFrame();
+      });
+    }
     raf = requestAnimationFrame(loop);
   }
-  raf = requestAnimationFrame(loop);
 
   document.body.classList.add('gl-ready');
+
+  if (!loader) {
+    raf = requestAnimationFrame(loop);
+  } else {
+    loader.set('scene', 1);
+    (async () => {
+      await loader.gate(650);
+      if (disposed) return;
+      await Promise.all([lettersReady, pillReady, wallTextReady, loader.webFonts]);
+      if (disposed) return;
+      await loader.gate();
+      if (disposed) return;
+      await renderer.compileAsync(scene, camera);
+      if (disposed) return;
+      loader.set('shaders', 1);
+      await loader.gate();
+      if (disposed) return;
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    })().catch((e) => {
+      if (disposed) return;
+      console.error(e);
+      loader.fail();
+    });
+  }
 
   function disposeMaterial(material, seenMat, seenTex) {
     if (!material || seenMat.has(material)) return;
@@ -1393,6 +1434,7 @@ export function init(canvas) {
     if (disposed) return;
     disposed = true;
     cancelAnimationFrame(raf);
+    cancelAnimationFrame(firstFrameRaf);
     ac.abort();
     catReactions.reset();
     catReactions.dispose();

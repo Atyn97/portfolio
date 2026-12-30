@@ -1,8 +1,10 @@
 import Hero from "@/components/Hero";
+import ToyLoader from "@/components/hero/toy-live/ToyLoader";
 
 export default function Home() {
   return (
     <div id="top">
+      <ToyLoader />
       <main id="main">
         <Hero />
 

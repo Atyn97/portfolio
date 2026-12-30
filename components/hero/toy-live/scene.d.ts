@@ -1,3 +1,5 @@
+import type { ToyLoaderController } from "./toy-loader";
+
 export type SpeechAnchor = {
   x: number;
   y: number;
@@ -18,4 +20,7 @@ export type ToyLiveScene = {
   cubeMoved: () => boolean;
 };
 
-export function init(canvas: HTMLCanvasElement): ToyLiveScene;
+export function init(
+  canvas: HTMLCanvasElement,
+  loader?: ToyLoaderController | null,
+): ToyLiveScene;

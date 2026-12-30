@@ -7,6 +7,7 @@ import { createPill } from './pill.js';
 import { createCatReactions } from './cats.js';
 import { setupPlants } from './plants.js';
 import { setupCube } from './cube.js';
+import { createHijab } from './hijab.js';
 
 // Toy-style live hero: smooth primitives, matte materials, live screens, intro written on the wall (HTML locked to a wall rectangle).
 
@@ -919,6 +920,7 @@ export function init(canvas, loader = null) {
   root.add(avatar);
   const hands = [];
   let headG;
+  let hijabParts;
   {
     const skin = mat(C.skin, { roughness: 0.58 });
     const hijab = mat(C.hijab, { roughness: 0.8 });
@@ -950,6 +952,7 @@ export function init(canvas, loader = null) {
     // subtle darker fold at the back of the hijab
     ball(0.3, mat(C.hijabDark, { roughness: 0.82 }), headG, [0, -0.1, 0.1], [0.9, 0.7, 0.85]);
     ball(0.305, hijab, headG, [0, -0.02, 0.06], [0.98, 0.98, 0.95]);
+    hijabParts = createHijab({ headG, avatar, torso });
   }
 
   // arms: from shoulders forward to the keyboard; separate groups so they can bob
@@ -1405,6 +1408,7 @@ export function init(canvas, loader = null) {
   }
 
   function disposeScene() {
+    hijabParts?.dispose();
     const seenMat = new Set();
     const seenGeo = new Set();
     const seenTex = new Set();

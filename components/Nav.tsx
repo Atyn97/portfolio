@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 const SECTIONS = ["work", "about", "contact"] as const;
 
@@ -11,10 +12,43 @@ export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [active, setActive] = useState<SectionId | null>(null);
+  const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
+  const [logo, setLogo] = useState<{ path: string; visible: boolean } | null>(
+    null,
+  );
+  // Before the first measurement, only the home page starts with the logo hidden.
+  const logoVisible =
+    logo?.path === pathname ? logo.visible : pathname !== "/";
 
   useEffect(() => {
+    const updateLogo = () => {
+      const hero = document.getElementById("hero");
+      const header = headerRef.current;
+      let visible = true;
+      // A hero kept from a previous route can stay in the DOM without being rendered.
+      if (hero && header && hero.getClientRects().length > 0) {
+        // Anchor jumps stop at scroll-padding-top, slightly below the nav.
+        const anchorOffset =
+          parseFloat(
+            getComputedStyle(document.documentElement).scrollPaddingTop,
+          ) || 0;
+        const edge = Math.max(
+          header.getBoundingClientRect().bottom,
+          anchorOffset,
+        );
+        visible = hero.getBoundingClientRect().bottom <= edge + 1;
+      }
+      setLogo((prev) =>
+        prev?.path === pathname && prev.visible === visible
+          ? prev
+          : { path: pathname, visible },
+      );
+    };
+
     const onScroll = () => {
       setScrolled(window.scrollY > 8);
+      updateLogo();
 
       let current: SectionId | null = null;
       for (const id of SECTIONS) {
@@ -35,9 +69,25 @@ export default function Nav() {
     };
 
     onScroll();
+    const frame = requestAnimationFrame(updateLogo);
+    const resizeObserver = new ResizeObserver(updateLogo);
+    const hero = document.getElementById("hero");
+    if (hero) resizeObserver.observe(hero);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", updateLogo);
+    window.addEventListener("hashchange", updateLogo);
+    window.addEventListener("pageshow", updateLogo);
+    window.addEventListener("load", updateLogo);
+    return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", updateLogo);
+      window.removeEventListener("hashchange", updateLogo);
+      window.removeEventListener("pageshow", updateLogo);
+      window.removeEventListener("load", updateLogo);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -61,6 +111,7 @@ export default function Nav() {
 
   return (
     <header
+      ref={headerRef}
       className={`nav sticky top-0 z-50 border-b bg-wall transition-[border-color] duration-200 ${
         scrolled ? "border-[#B9A994]" : "border-transparent"
       }`}
@@ -68,8 +119,14 @@ export default function Nav() {
       <div className="wrap relative flex h-[74px] items-center justify-between">
         <Link
           href="/#top"
-          className="flex items-baseline gap-2.5 font-serif text-2xl tracking-[0.005em]"
+          className={`flex items-baseline gap-2.5 font-serif text-2xl tracking-[0.005em] transition-[opacity,translate,visibility] duration-250 ease-out motion-reduce:transition-none ${
+            logoVisible
+              ? "visible translate-y-0 opacity-100"
+              : "pointer-events-none invisible translate-y-1 opacity-0"
+          }`}
           aria-label="Fatin Nooraina, home"
+          aria-hidden={logoVisible ? undefined : true}
+          tabIndex={logoVisible ? undefined : -1}
           onClick={closeMenu}
         >
           <span className="grid size-8 place-items-center self-center rounded-full border border-text font-sans text-[11px] font-semibold tracking-[0.04em] text-text">

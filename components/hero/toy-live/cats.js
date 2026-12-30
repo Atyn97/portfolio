@@ -525,6 +525,7 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
   const listen = signal ? { passive: true, signal } : { passive: true };
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
+    if (document.body.classList.contains('toy-cube-drag')) return;
     const c = reduceMotion.matches ? null : pick(e);
     if (c && c !== hovered) trigger(c);
     hovered = c;
@@ -533,6 +534,7 @@ export function createCatReactions({ scene, camera, canvas, reduceMotion, ginger
 
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;
+    if (document.body.classList.contains('toy-cube-drag')) return;
     trigger(pick(e));
   }, listen);
 

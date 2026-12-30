@@ -6,6 +6,7 @@ import { createWallText } from './walltext.js';
 import { createPill } from './pill.js';
 import { createCatReactions } from './cats.js';
 import { setupPlants } from './plants.js';
+import { setupCube } from './cube.js';
 
 // Toy-style live hero: smooth primitives, matte materials, live screens, intro written on the wall (HTML locked to a wall rectangle).
 
@@ -128,6 +129,7 @@ export function init(canvas) {
   const WALL_Z = -2.6;
   {
     const wall = mesh(new THREE.PlaneGeometry(60, 30), mat(C.wall, { roughness: 0.95 }), root);
+    wall.name = 'backWall';
     wall.position.set(0, 12, WALL_Z);
     wall.castShadow = false;
     // lower tan band
@@ -143,6 +145,7 @@ export function init(canvas) {
     const skirt = rbox(60, 0.12, 0.05, 0.02, mat('#CDB494', { roughness: 0.8 }), root, [0, 0.06, WALL_Z + 0.025]);
     // floor: warm wood with plank lines
     const floor = mesh(new THREE.PlaneGeometry(60, 30), mat(C.floor, { roughness: 0.8 }), root);
+    floor.name = 'floor';
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, 0, WALL_Z + 15);
     floor.castShadow = false;
@@ -210,7 +213,8 @@ export function init(canvas) {
     const desk = new THREE.Group();
     desk.position.set(DX, 0, DESK_Z);
     root.add(desk);
-    rbox(3.9, 0.08, 1.0, 0.035, mat(C.desk, { roughness: 0.55 }), desk, [0, DESK_TOP - 0.04, 0]);
+    const deskTop = rbox(3.9, 0.08, 1.0, 0.035, mat(C.desk, { roughness: 0.55 }), desk, [0, DESK_TOP - 0.04, 0]);
+    deskTop.name = 'deskTop';
     // drawer unit on the left
     rbox(0.78, 0.66, 0.86, 0.04, mat(C.drawer, { roughness: 0.6 }), desk, [-1.45, 0.35, -0.02]);
     for (const y of [0.5, 0.2]) {
@@ -262,13 +266,16 @@ export function init(canvas) {
 
   // big code monitor (centre), small static design monitor (left), phone + tablet (right)
   const bigMon = monitor(1.5, 1.125, screens.codeTex, root, [DX + 0.05, DESK_TOP, -2.22]);
+  bigMon.name = 'bigMonitor';
   const codeMon = monitor(0.78, 0.49, screens.ipadTex, root, [DX - 1.35, DESK_TOP, -2.12]);
+  codeMon.name = 'codeMonitor';
   codeMon.rotation.y = 0.32;
   // tablet on a small stand, angled toward her
   {
     const g = new THREE.Group();
     g.position.set(DX + 1.2, DESK_TOP, -2.05);
     g.rotation.y = -0.3;
+    g.name = 'tabletStand';
     root.add(g);
     rbox(0.62, 0.42, 0.025, 0.02, mat(C.bezel, { roughness: 0.45 }), g, [0, 0.22, 0]);
     const scr = mesh(new THREE.PlaneGeometry(0.58, 0.38), screenMat(screens.tabTex), g);
@@ -283,6 +290,7 @@ export function init(canvas) {
     const g = new THREE.Group();
     g.position.set(DX + 0.78, DESK_TOP, -1.82);
     g.rotation.y = -0.2;
+    g.name = 'phoneDock';
     root.add(g);
     const body = rbox(0.17, 0.34, 0.018, 0.02, mat(C.bezel, { roughness: 0.45 }), g, [0, 0.18, 0]);
     body.rotation.x = -0.12;
@@ -297,6 +305,7 @@ export function init(canvas) {
   const keys = [];
   {
     const kb = new THREE.Group();
+    kb.name = 'keyboard';
     kb.position.set(DX, DESK_TOP, -1.72);
     root.add(kb);
     rbox(1.02, 0.03, 0.26, 0.012, mat('#3A3531', { roughness: 0.6 }), kb, [0, 0.015, 0]);
@@ -315,6 +324,7 @@ export function init(canvas) {
   let lampLight;
   {
     const lamp = new THREE.Group();
+    lamp.name = 'deskLamp';
     lamp.position.set(DX + 1.68, DESK_TOP, -2.2);
     root.add(lamp);
     cyl(0.11, 0.12, 0.03, mat(C.drawer, { roughness: 0.5 }), lamp, [0, 0.015, 0]);
@@ -342,6 +352,7 @@ export function init(canvas) {
   let mugPos;
   {
     const mug = new THREE.Group();
+    mug.name = 'deskMug';
     mugPos = [DX + 1.45, DESK_TOP, -1.72];
     mug.position.set(...mugPos);
     root.add(mug);
@@ -440,6 +451,7 @@ export function init(canvas) {
   }
 
   let bookshelf = null;
+  let cubeDrag = null;
   // ---------------------------------------------------------------- room fill (30 Dec): burgundy rug, grey + brown cats, low bookshelf, floor plant
   // All static. Built from the same rounded primitives and cached materials as the rest of the scene.
   {
@@ -450,6 +462,7 @@ export function init(canvas) {
     const rugEdge = rbox(4.3, 0.022, 2.75, 0.011, mat('#8E3A4C', { roughness: 0.95 }), rug, [0, 0.011, 0], 3);
     rugEdge.castShadow = false;
     const rugTop = rbox(4.08, 0.03, 2.53, 0.014, mat('#6E2233', { roughness: 0.95 }), rug, [0, 0.017, 0], 3);
+    rugTop.name = 'rugTop';
     rugTop.castShadow = false;
     const rugIn = rbox(3.7, 0.034, 2.15, 0.016, mat('#752637', { roughness: 0.95 }), rug, [0, 0.017, 0], 3);
     rugIn.castShadow = false;
@@ -477,7 +490,8 @@ export function init(canvas) {
     rbox(2.6, 0.05, 0.46, 0.02, woodD, shelf, [0, 0.025, 0]);                 // plinth
     rbox(0.05, 0.36, 0.44, 0.018, wood, shelf, [-1.275, 0.21, 0]);            // left side
     rbox(0.05, 0.36, 0.44, 0.018, wood, shelf, [1.275, 0.21, 0]);             // right side
-    rbox(2.6, 0.045, 0.46, 0.018, wood, shelf, [0, 0.385, 0]);                // top
+    const shelfTop = rbox(2.6, 0.045, 0.46, 0.018, wood, shelf, [0, 0.385, 0]); // top
+    shelfTop.name = 'shelfTop';
     rbox(2.5, 0.31, 0.03, 0.01, mat('#8A5A3A', { roughness: 0.7 }), shelf, [0, 0.21, -0.2]); // back
     rbox(2.5, 0.025, 0.4, 0.01, woodD, shelf, [0, 0.2, 0.01]);                // middle shelf
     const bookCols = ['#8B5E3C', '#D8C3A5', '#9CAF88', '#C98B8B', '#A8744D', '#B08F7A', '#7E9A78', '#C9A27E'];
@@ -543,6 +557,7 @@ export function init(canvas) {
     // little Rubik's cube on top
     {
       const cube = new THREE.Group();
+      cube.name = 'rubiksCube';
       cube.position.set(0.95, 0.4075 + 0.065, 0.02);
       cube.rotation.y = 0.35;
       shelf.add(cube);
@@ -563,12 +578,14 @@ export function init(canvas) {
         const s = put(c2, 0.0662, b * 0.038, a * 0.038); s.rotation.y = Math.PI / 2;
         const u = put(c3, a * 0.038, 0.0662, b * 0.038); u.rotation.x = -Math.PI / 2;
       }
+      root.attach(cube);
     }
 
     // ---- grey marble cat asleep on a round plush bed, left of the chair, in front of the bookshelf
     {
       const gx = -0.55, gz = -0.25;
       const bed = new THREE.Group();
+      bed.name = 'greyBed';
       bed.position.set(gx, 0, gz);
       root.add(bed);
       const plush = mat('#E4D2BA', { roughness: 0.95 });
@@ -686,6 +703,7 @@ export function init(canvas) {
     {
       const tx = 4.02, tz = -1.02; // in front of the desk's right end, stays in frame on tablet
       const tree = new THREE.Group();
+      tree.name = 'catTree';
       tree.position.set(tx, 0, tz);
       root.add(tree);
       rbox(0.5, 0.05, 0.46, 0.022, mat('#C9A27E', { roughness: 0.75 }), tree, [0, 0.025, 0]);
@@ -874,6 +892,7 @@ export function init(canvas) {
   const FWD = 0.28; // avatar sits forward on the seat so her back never sinks into the backrest, even at full lean-back
   {
     const chair = new THREE.Group();
+    chair.name = 'chair';
     chair.position.set(AX, 0, AZ);
     root.add(chair);
     // base
@@ -894,6 +913,7 @@ export function init(canvas) {
   }
 
   const avatar = new THREE.Group(); // everything that leans back
+  avatar.name = 'avatar';
   avatar.position.set(AX, 0, AZ - FWD);
   root.add(avatar);
   const hands = [];
@@ -991,6 +1011,8 @@ export function init(canvas) {
     }
     camera.updateProjectionMatrix();
     if (bookshelf) bookshelf.visible = asp >= 0.9; // portrait/mobile: left floor is off-frame
+    if (cubeDrag) cubeDrag.setPortrait(asp < 0.9);
+    if (cubeDrag) cubeDrag.onResize();
     if (letters) letters.setLayout(asp);
     if (wallText) wallText.setLayout(asp);
     if (pill) {
@@ -1015,6 +1037,8 @@ export function init(canvas) {
 
   const plants = setupPlants({ scene, camera, renderer });
   const catReactions = createCatReactions({ scene, camera, canvas, reduceMotion, ginger: gingerCat, grey: greyCat, brown: brownCat, signal });
+  cubeDrag = setupCube({ scene, camera, canvas, root, bookshelf, reduceMotion, signal });
+  layout();
 
   // ---------------------------------------------------------------- animation
   let time = 0;
@@ -1096,6 +1120,7 @@ export function init(canvas) {
     if (pill) pill.step(dt, t, reduce);
     catReactions.step(dt, reduce);
     plants.update(dt);
+    cubeDrag.update(dt);
     renderer.render(scene, camera);
     if (letters) placeIntroPieces(); else lockIntro();
     if (wallText) wallText.placeOverlays();
@@ -1372,6 +1397,7 @@ export function init(canvas) {
     catReactions.reset();
     catReactions.dispose();
     plants.dispose();
+    cubeDrag?.dispose();
     letters?.dispose();
     pill?.dispose();
     wallText?.dispose();
@@ -1410,6 +1436,9 @@ export function init(canvas) {
       headG.getWorldPosition(speechCorner);
       speechCorner.y += 0.42;
       return toScreen(speechCorner, canvas.getBoundingClientRect());
+    },
+    cubeMoved() {
+      return cubeDrag.hasMoved();
     },
     projectHeadlineRect() {
       if (disposed) return null;

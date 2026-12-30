@@ -530,6 +530,14 @@ body.letters-fallback a.wall-hit {
   }
 }
 
+body.toy-cube-drag .wall-hit {
+  pointer-events: none;
+}
+
+body.toy-cube-drag #gl {
+  touch-action: none;
+}
+
 .toy-speech {
   position: fixed;
   left: 0;

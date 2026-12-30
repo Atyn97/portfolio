@@ -176,11 +176,13 @@ export async function createPill({ scene, camera, canvas, reduceMotion, signal }
   const ptr = { active: false, sx: 0, sy: 0, touch: false, releaseAt: -1 };
   const listen = signal ? { passive: true, signal } : { passive: true };
   window.addEventListener('pointermove', (e) => {
+    if (document.body.classList.contains('toy-cube-drag')) { ptr.active = false; return; }
     ptr.sx = e.clientX; ptr.sy = e.clientY;
     if (e.pointerType === 'touch') { if (ptr.touch) ptr.active = true; }
     else ptr.active = true;
   }, listen);
   window.addEventListener('pointerdown', (e) => {
+    if (document.body.classList.contains('toy-cube-drag')) return;
     ptr.sx = e.clientX; ptr.sy = e.clientY;
     ptr.active = true;
     if (e.pointerType !== 'mouse') { ptr.touch = true; ptr.releaseAt = -1; }
@@ -218,7 +220,7 @@ export async function createPill({ scene, camera, canvas, reduceMotion, signal }
       ptr.active = false; ptr.releaseAt = -1;
     }
     target.set(0, 0, 0); rotTarget.set(0, 0, 0);
-    const p = ptr.active ? screenToPlane(ptr.sx, ptr.sy, hit) : null;
+    const p = ptr.active && !document.body.classList.contains('toy-cube-drag') ? screenToPlane(ptr.sx, ptr.sy, hit) : null;
     if (p) {
       const hw = W * scale / 2, hh = H * scale / 2;
       const rx = mode === 'portrait' ? 2.1 : 1.35, ry = 0.52;

@@ -120,6 +120,7 @@ export async function createLetters({ scene, camera, canvas, reduceMotion, signa
     return ray.ray.intersectPlane(plane, hit) ? hit : null;
   }
   function onMove(e) {
+    if (document.body.classList.contains('toy-cube-drag')) { ptr.active = false; return; }
     ptr.sx = e.clientX; ptr.sy = e.clientY;
     if (e.pointerType === 'touch') { if (ptr.touch) ptr.active = true; }
     else ptr.active = true;
@@ -127,6 +128,7 @@ export async function createLetters({ scene, camera, canvas, reduceMotion, signa
   const listen = signal ? { passive: true, signal } : { passive: true };
   window.addEventListener('pointermove', onMove, listen);
   window.addEventListener('pointerdown', (e) => {
+    if (document.body.classList.contains('toy-cube-drag')) return;
     ptr.sx = e.clientX; ptr.sy = e.clientY;
     if (e.pointerType !== 'mouse') { ptr.touch = true; ptr.active = true; ptr.releaseAt = -1; }
   }, listen);
@@ -148,7 +150,7 @@ export async function createLetters({ scene, camera, canvas, reduceMotion, signa
   function step(dt, t, reduce) {
     if (ptr.releaseAt > 0 && performance.now() > ptr.releaseAt) { ptr.active = false; ptr.releaseAt = -1; }
     let p = null;
-    if (ptr.active && !reduce) p = pointerToPlane();
+    if (ptr.active && !reduce && !document.body.classList.contains('toy-cube-drag')) p = pointerToPlane();
     const S = layout.scale;
     const R = 0.95 * S;           // influence radius
     const strength = 0.62 * S;    // max push distance

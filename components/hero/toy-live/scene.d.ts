@@ -15,6 +15,7 @@ export type ToyLiveScene = {
   destroy: () => void;
   projectSpeechAnchor: () => SpeechAnchor | null;
   projectHeadlineRect: () => ScreenRect | null;
+  cubeMoved: () => boolean;
 };
 
 export function init(canvas: HTMLCanvasElement): ToyLiveScene;

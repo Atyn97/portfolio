@@ -318,6 +318,7 @@ export function setupPlants({ scene, camera, renderer }) {
   const listen = { passive: true, signal };
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
+    if (document.body.classList.contains('toy-cube-drag')) return;
     const hit = pick(e);
     hovered = hit;
     cursor(!!hit);
@@ -328,6 +329,7 @@ export function setupPlants({ scene, camera, renderer }) {
 
   window.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse') return;
+    if (document.body.classList.contains('toy-cube-drag')) return;
     touch(pick(e), e);
   }, listen);
 

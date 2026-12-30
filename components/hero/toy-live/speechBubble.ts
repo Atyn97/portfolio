@@ -1,6 +1,10 @@
-const STORAGE_KEY = "toy-cat-speech-dismissed";
+const FIRST_KEY = "toy-cat-speech-dismissed";
+const SECOND_KEY = "toy-cube-speech-dismissed";
 const SHOW_AFTER_MS = 5000;
+const SECOND_AFTER_MS = 3500;
 const HIDE_MS = 250;
+const FIRST_TEXT = "You can pet the cats, they won't bite! 🐾";
+const SECOND_TEXT = "You can play with my Rubik's cube too! Drag it anywhere you like.";
 
 type SceneApi = {
   projectSpeechAnchor: () => { x: number; y: number; visible: boolean } | null;
@@ -10,6 +14,7 @@ type SceneApi = {
     right: number;
     bottom: number;
   } | null;
+  cubeMoved?: () => boolean;
 };
 
 function overlaps(
@@ -19,25 +24,52 @@ function overlaps(
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
+function portraitView() {
+  const canvas = document.querySelector("#gl");
+  if (!(canvas instanceof HTMLCanvasElement)) return window.innerWidth / window.innerHeight < 0.9;
+  const w = canvas.clientWidth || window.innerWidth;
+  const h = canvas.clientHeight || window.innerHeight;
+  return w / h < 0.9;
+}
+
 export function startSpeechBubble(
   bubble: HTMLElement,
   scene: SceneApi,
 ): () => void {
   if (typeof window === "undefined") return () => {};
   if (document.body.classList.contains("no-gl")) return () => {};
-  if (sessionStorage.getItem(STORAGE_KEY) === "1") return () => {};
+
+  const firstDone = sessionStorage.getItem(FIRST_KEY) === "1";
+  const secondDone = sessionStorage.getItem(SECOND_KEY) === "1";
+  if (firstDone && secondDone) return () => {};
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const textEl = bubble.querySelector(".toy-speech-text");
   let timer = 0;
+  let secondTimer = 0;
   let hideTimer = 0;
   let raf = 0;
   let shown = false;
-  let dismissed = false;
+  let hiding = false;
+  let which: "first" | "second" | null = null;
+  let firstDismissed = firstDone;
+  let secondDismissed = secondDone;
+  let petted = false;
+  let cubeMoved = false;
   let stopped = false;
 
-  const markDismissed = () => {
-    dismissed = true;
-    sessionStorage.setItem(STORAGE_KEY, "1");
+  const setText = (text: string) => {
+    if (textEl) textEl.textContent = text;
+  };
+
+  const markFirst = () => {
+    firstDismissed = true;
+    sessionStorage.setItem(FIRST_KEY, "1");
+  };
+
+  const markSecond = () => {
+    secondDismissed = true;
+    sessionStorage.setItem(SECOND_KEY, "1");
   };
 
   const place = () => {
@@ -76,48 +108,105 @@ export function startSpeechBubble(
     bubble.style.top = `${top}px`;
   };
 
-  const show = () => {
-    if (stopped || dismissed || shown) return;
+  const show = (kind: "first" | "second") => {
+    if (stopped || shown || hiding) return;
+    if (kind === "first" && firstDismissed) return;
+    if (kind === "second") {
+      if (secondDismissed || cubeMoved || scene.cubeMoved?.() || portraitView()) return;
+      if (!firstDismissed) return;
+    }
+    which = kind;
     shown = true;
+    setText(kind === "first" ? FIRST_TEXT : SECOND_TEXT);
     bubble.hidden = false;
     bubble.classList.toggle("is-reduced", reduceMotion.matches);
     bubble.classList.remove("is-hiding");
     requestAnimationFrame(() => {
-      if (!stopped && shown && !dismissed) bubble.classList.add("is-visible");
+      if (!stopped && shown && which === kind) bubble.classList.add("is-visible");
     });
     raf = requestAnimationFrame(place);
   };
 
-  const hide = () => {
+  const finishHide = () => {
+    bubble.hidden = true;
+    bubble.classList.remove("is-hiding", "is-reduced", "is-visible");
+    shown = false;
+    hiding = false;
+    which = null;
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+
+  const hide = (kind: "first" | "second") => {
     if (stopped) return;
-    window.clearTimeout(timer);
-    timer = 0;
-    if (!shown) {
-      markDismissed();
-      return;
+    if (kind === "first") {
+      window.clearTimeout(timer);
+      timer = 0;
+      markFirst();
+    } else {
+      window.clearTimeout(secondTimer);
+      secondTimer = 0;
+      markSecond();
     }
-    if (dismissed) return;
-    markDismissed();
+    if (!shown || which !== kind) return;
+    if (hiding) return;
+    hiding = true;
     bubble.classList.add("is-hiding");
     bubble.classList.remove("is-visible");
     hideTimer = window.setTimeout(() => {
-      bubble.hidden = true;
-      bubble.classList.remove("is-hiding", "is-reduced");
-      shown = false;
-      cancelAnimationFrame(raf);
-      raf = 0;
-    }, HIDE_MS);
+      finishHide();
+      if (kind === "first") scheduleSecond();
+    }, reduceMotion.matches ? 0 : HIDE_MS);
   };
 
-  const onPet = () => hide();
+  const scheduleSecond = () => {
+    if (stopped || secondDismissed || cubeMoved || scene.cubeMoved?.() || !petted) return;
+    if (portraitView()) return;
+    if (!firstDismissed || shown || hiding) return;
+    window.clearTimeout(secondTimer);
+    secondTimer = window.setTimeout(() => show("second"), SECOND_AFTER_MS);
+  };
+
+  const onPet = () => {
+    petted = true;
+    if (shown && which === "first") {
+      hide("first");
+      return;
+    }
+    if (!firstDismissed) {
+      window.clearTimeout(timer);
+      timer = 0;
+      markFirst();
+    }
+    scheduleSecond();
+  };
+
+  const onCube = () => {
+    cubeMoved = true;
+    window.clearTimeout(secondTimer);
+    secondTimer = 0;
+    if (shown && which === "second") hide("second");
+    else markSecond();
+  };
+
+  const onResize = () => {
+    if (portraitView() && shown && which === "second") hide("second");
+    else if (!portraitView()) scheduleSecond();
+  };
+
   window.addEventListener("toy:cat-petted", onPet);
-  timer = window.setTimeout(show, SHOW_AFTER_MS);
+  window.addEventListener("toy:cube-moved", onCube);
+  window.addEventListener("resize", onResize);
+  if (!firstDismissed) timer = window.setTimeout(() => show("first"), SHOW_AFTER_MS);
 
   return () => {
     stopped = true;
     window.clearTimeout(timer);
+    window.clearTimeout(secondTimer);
     window.clearTimeout(hideTimer);
     cancelAnimationFrame(raf);
     window.removeEventListener("toy:cat-petted", onPet);
+    window.removeEventListener("toy:cube-moved", onCube);
+    window.removeEventListener("resize", onResize);
   };
 }

@@ -64,7 +64,7 @@ export default function ToyLiveHero() {
         hidden
       >
         <div className="toy-speech-inner">
-          You can pet the cats, they won&apos;t bite! 🐾
+          <span className="toy-speech-text">You can pet the cats, they won&apos;t bite! 🐾</span>
           <span className="toy-speech-tail" aria-hidden="true" />
         </div>
       </div>

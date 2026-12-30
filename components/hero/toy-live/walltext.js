@@ -346,6 +346,7 @@ export async function createWallText({ scene, camera, canvas, reduceMotion, sign
     a.classList.add('wall-hit');
     a.addEventListener('click', (e) => {
       e.preventDefault();
+      if (document.body.classList.contains('toy-cube-drag')) return;
       const b = anchorAt(a);
       if (!b) return;
       if (reduceMotion.matches) { activate(b); return; }
@@ -354,7 +355,7 @@ export async function createWallText({ scene, camera, canvas, reduceMotion, sign
       else if (b.phase === 'held' || b.phase === 'down') { b.wantAction = true; b.released = true; }
       else if (b.phase === 'release') { b.action = () => activate(b); }
     }, listen);
-    a.addEventListener('pointerdown', (e) => { const b = anchorAt(a); if (b && !reduceMotion.matches) { b.releaseAfter = false; pressDown(b); b.pointerHeld = true; } }, listen);
+    a.addEventListener('pointerdown', (e) => { if (document.body.classList.contains('toy-cube-drag')) return; const b = anchorAt(a); if (b && !reduceMotion.matches) { b.releaseAfter = false; pressDown(b); b.pointerHeld = true; } }, listen);
     const up = (e) => {
       const b = anchorAt(a); if (!b) return;
       if (b.pointerHeld) { b.pointerHeld = false; b.released = true; }

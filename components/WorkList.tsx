@@ -16,9 +16,9 @@ export default function WorkList() {
           <div className="kicker">Selected work</div>
           <h2 id="work-heading">From design file to live product</h2>
           <p>
-            Three recent projects: an AI process-modelling product, an email and
-            domain migration for a logistics company, and a mobile app I&apos;m
-            building on my own.
+            Three recent projects: an AI process-modelling product, a Microsoft
+            365 and Teams setup for a marine logistics company, and a mobile app
+            I&apos;m building on my own.
           </p>
         </div>
 

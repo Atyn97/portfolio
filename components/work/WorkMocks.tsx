@@ -174,15 +174,7 @@ function PetroMock({ markerId }: { markerId: string }) {
           <rect x="22" y="62" width="56" height="6" rx="3" fill="#eadfcf" />
           <rect x="22" y="74" width="44" height="6" rx="3" fill="#eadfcf" />
           <rect x="22" y="86" width="50" height="6" rx="3" fill="#eadfcf" />
-          <rect
-            className="mk-warn"
-            x="22"
-            y="102"
-            width="56"
-            height="6"
-            rx="3"
-            fill="#f3c6c6"
-          />
+          <rect x="22" y="102" width="40" height="6" rx="3" fill="#eadfcf" />
           <text
             className="mk-lbl"
             x="50"
@@ -190,16 +182,16 @@ function PetroMock({ markerId }: { markerId: string }) {
             fontSize="10"
             textAnchor="middle"
           >
-            Old shared host
+            Mailboxes
           </text>
           <text
-            className="mk-warnlbl"
+            className="mk-acc"
             x="50"
             y="42"
             fontSize="9"
             textAnchor="middle"
           >
-            ~40 GB, almost full
+            Move to Microsoft 365
           </text>
           <path
             className="mk-arrow"

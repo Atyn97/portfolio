@@ -93,3 +93,349 @@ html {
     width: 48px;
   }
 }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 15px;
+  border: 1px solid transparent;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+}
+.btn-primary {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+.btn-primary:hover {
+  background: var(--color-brown-deep);
+}
+
+.kicker {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-brown);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kicker::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--color-brown);
+  display: inline-block;
+}
+
+/* Flowchart demo */
+.demo {
+  padding-top: 20px;
+  padding-bottom: 28px;
+}
+.demo-card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+}
+.demo-left {
+  padding: 44px;
+  border-right: 1px solid var(--color-line);
+}
+.demo-left h2 {
+  font-size: clamp(32px, 3.2vw, 42px);
+}
+.demo-left p {
+  color: var(--color-muted);
+  margin: 16px 0 28px;
+}
+.demo .field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.demo .field textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: none;
+  border: 0;
+  border-bottom: 1px solid var(--color-tan);
+  background: transparent;
+  padding: 8px 2px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.4;
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.demo .field textarea:focus {
+  border-bottom-color: var(--color-brown);
+}
+.demo .field .btn {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+.demo .examples {
+  margin-top: 26px;
+}
+.demo .examples .lbl {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-soft);
+  display: block;
+  margin-bottom: 10px;
+}
+.demo .ex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.demo .ex {
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-top: 1px dashed var(--color-line);
+  padding: 10px 0;
+  font-size: 14.5px;
+  color: var(--color-muted);
+  transition:
+    color 0.2s,
+    padding-left 0.2s;
+  cursor: pointer;
+  font-family: inherit;
+}
+.demo .ex:last-child {
+  border-bottom: 1px dashed var(--color-line);
+}
+.demo .ex::before {
+  content: "↳ ";
+  color: var(--color-brown);
+}
+.demo .ex:hover {
+  color: var(--color-brown-deep);
+  padding-left: 6px;
+}
+.demo-note {
+  margin-top: 22px;
+  font-size: 13px;
+  color: var(--color-soft);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.demo-note svg {
+  flex: none;
+  margin-top: 4px;
+}
+.demo-right {
+  position: relative;
+  background-color: #f4eee6;
+  background-image: radial-gradient(#e2d5c4 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+.demo-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 13px;
+  color: var(--color-muted);
+  font-style: italic;
+  font-family: var(--font-serif);
+}
+.demo-bar .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+.demo-bar .status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-brown);
+  display: inline-block;
+}
+.demo-count {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 12.5px;
+}
+.demo .canvas {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  overflow: auto;
+}
+.demo .canvas svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.demo .placeholder-empty {
+  color: var(--color-soft);
+  text-align: center;
+  font-size: 15px;
+  max-width: 280px;
+}
+.demo .placeholder-empty svg {
+  margin: 0 auto 12px;
+  display: block;
+  stroke: var(--color-tan);
+}
+
+/* Flowchart brown line art */
+.flowchart-svg text {
+  font-family: var(--font-sans);
+}
+.fc-node {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: fc-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.fc-edge {
+  stroke: var(--color-brown);
+  stroke-width: 1.4px;
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: fc-draw 0.45s ease forwards;
+}
+.fc-label {
+  opacity: 0;
+  animation: fc-fade 0.3s ease forwards;
+}
+.fc-arrow {
+  fill: var(--color-brown);
+}
+.fc-start .fc-shape {
+  fill: var(--color-text);
+}
+.fc-end .fc-shape {
+  fill: var(--color-brown-deep);
+  stroke: none;
+}
+.fc-pill .fc-tx {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 400;
+  fill: #fff;
+}
+.fc-start .fc-tx {
+  fill: #fff;
+}
+.fc-end .fc-tx {
+  fill: #fff;
+}
+.fc-rect .fc-shape {
+  fill: #fbf9f6;
+  stroke: var(--color-brown);
+  stroke-width: 1.3px;
+}
+.fc-rect .fc-tx {
+  fill: var(--color-text);
+  font-size: 13.5px;
+}
+.fc-diamond .fc-shape {
+  fill: #f1e6d8;
+  stroke: var(--color-brown);
+  stroke-width: 1.3px;
+  stroke-linejoin: round;
+}
+.fc-diamond .fc-tx {
+  fill: var(--color-brown-deep);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  font-weight: 400;
+}
+.fc-label-bg {
+  fill: #f4eee6;
+  stroke: var(--color-tan);
+}
+.fc-label-tx {
+  fill: var(--color-brown-deep);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+@keyframes fc-pop {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fc-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fc-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-node,
+  .fc-edge,
+  .fc-label {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .demo-card {
+    grid-template-columns: 1fr;
+  }
+  .demo-left {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+}
+
+@media (max-width: 720px) {
+  .demo-left {
+    padding: 30px 22px;
+  }
+  .demo-right {
+    min-height: 440px;
+  }
+}

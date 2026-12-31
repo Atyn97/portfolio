@@ -1,3 +1,4 @@
+import FlowDemo from "@/components/FlowDemo";
 import Hero from "@/components/Hero";
 import ToyLoader from "@/components/hero/toy-live/ToyLoader";
 
@@ -7,6 +8,7 @@ export default function Home() {
       <ToyLoader />
       <main id="main">
         <Hero />
+        <FlowDemo />
 
         <section
           id="work"

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import CaseStudyContent from "@/components/work/CaseStudyContent";
-import { FigmaPlaceholder, WorkMock } from "@/components/work/WorkMocks";
+import CaseStudyFigmaCompare from "@/components/work/CaseStudyFigmaCompare";
+import CaseStudyScreens from "@/components/work/CaseStudyScreens";
+import { WorkMock } from "@/components/work/WorkMocks";
 import type { WorkCase, WorkMeta } from "@/lib/content";
 
 type CaseStudyViewProps = {
@@ -10,6 +12,9 @@ type CaseStudyViewProps = {
 };
 
 export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) {
+  const screenshots = work.screenshots ?? [];
+  const showScreens = !work.figma && screenshots.length > 0;
+
   return (
     <article className="case">
       <section className="case-hero">
@@ -123,52 +128,26 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
             </aside>
           </div>
 
-          <div className="case-compare">
-            <h2>Figma design → Final build</h2>
-            <p>
-              Side-by-side comparison of the original Figma frames and the
-              finished screens.
-            </p>
-            <div className="case-cmp-grid">
-              <div className="case-cmp">
-                <div className="case-cap">
-                  Figma design <small>Placeholder</small>
-                </div>
-                <div className="case-area case-area-fig">
-                  <FigmaPlaceholder />
-                </div>
-              </div>
-              <div className="case-arrow-mid" aria-hidden="true">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m13 6 6 6-6 6" />
-                </svg>
-              </div>
-              <div className="case-cmp">
-                <div className="case-cap">
-                  Final build <small>Placeholder</small>
-                </div>
-                <div className="case-area case-area-fin">
-                  <div className="work-mock h-full">
-                    <WorkMock slug={work.slug} instance="final" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          {work.figma ? (
+            <CaseStudyFigmaCompare
+              slug={work.slug}
+              figmaFrames={work.figmaFrames}
+              screenshots={work.screenshots}
+            />
+          ) : null}
+
+          {showScreens ? (
+            <CaseStudyScreens screenshots={screenshots} />
+          ) : null}
 
           <nav className="case-nav" aria-label="Case study navigation">
             {prev ? (
-              <Link href={`/work/${prev.slug}`} className="case-nav-link">
+              <Link
+                href={`/work/${prev.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="case-nav-link"
+              >
                 <small>← Previous project</small>
                 <b>{prev.title}</b>
               </Link>
@@ -178,6 +157,8 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
             {next ? (
               <Link
                 href={`/work/${next.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="case-nav-link case-nav-link-next"
               >
                 <small>Next project →</small>

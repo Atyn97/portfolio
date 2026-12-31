@@ -4,6 +4,12 @@ import matter from "gray-matter";
 
 const WORK_DIR = path.join(process.cwd(), "content", "work");
 
+export type WorkImage = {
+  src: string;
+  alt: string;
+  caption?: string;
+};
+
 export type WorkFrontmatter = {
   title: string;
   summary: string;
@@ -19,6 +25,10 @@ export type WorkFrontmatter = {
     href: string;
     label: string;
   };
+  /** When true, show the Figma → Final build comparison (KICoPro only). */
+  figma: boolean;
+  screenshots?: WorkImage[];
+  figmaFrames?: Array<{ src: string; alt: string }>;
 };
 
 export type WorkMeta = WorkFrontmatter & {
@@ -33,7 +43,67 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
-function parseFrontmatter(data: Record<string, unknown>, slug: string): WorkFrontmatter {
+function parseWorkImage(
+  value: unknown,
+  slug: string,
+  field: string,
+  index: number,
+  allowCaption: boolean,
+): WorkImage {
+  if (typeof value !== "object" || value === null) {
+    throw new Error(`Invalid ${field}[${index}] in content/work/${slug}.mdx`);
+  }
+  const item = value as Record<string, unknown>;
+  if (typeof item.src !== "string" || !item.src.trim()) {
+    throw new Error(`Missing ${field}[${index}].src in content/work/${slug}.mdx`);
+  }
+  if (typeof item.alt !== "string" || !item.alt.trim()) {
+    throw new Error(`Missing ${field}[${index}].alt in content/work/${slug}.mdx`);
+  }
+  if (
+    allowCaption &&
+    item.caption !== undefined &&
+    typeof item.caption !== "string"
+  ) {
+    throw new Error(
+      `Invalid ${field}[${index}].caption in content/work/${slug}.mdx`,
+    );
+  }
+  if (!allowCaption && item.caption !== undefined) {
+    throw new Error(
+      `Unexpected caption on ${field}[${index}] in content/work/${slug}.mdx`,
+    );
+  }
+
+  return {
+    src: item.src,
+    alt: item.alt,
+    caption:
+      allowCaption && typeof item.caption === "string"
+        ? item.caption
+        : undefined,
+  };
+}
+
+function parseImageList(
+  value: unknown,
+  slug: string,
+  field: string,
+  allowCaption: boolean,
+): WorkImage[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    throw new Error(`Invalid ${field} in content/work/${slug}.mdx`);
+  }
+  return value.map((item, index) =>
+    parseWorkImage(item, slug, field, index, allowCaption),
+  );
+}
+
+function parseFrontmatter(
+  data: Record<string, unknown>,
+  slug: string,
+): WorkFrontmatter {
   const {
     title,
     summary,
@@ -46,6 +116,9 @@ function parseFrontmatter(data: Record<string, unknown>, slug: string): WorkFron
     tags,
     results,
     link,
+    figma,
+    screenshots,
+    figmaFrames,
   } = data;
 
   if (typeof title !== "string" || !title.trim()) {
@@ -87,6 +160,9 @@ function parseFrontmatter(data: Record<string, unknown>, slug: string): WorkFron
   ) {
     throw new Error(`Invalid link in content/work/${slug}.mdx`);
   }
+  if (figma !== undefined && typeof figma !== "boolean") {
+    throw new Error(`Invalid figma in content/work/${slug}.mdx`);
+  }
 
   return {
     title,
@@ -100,6 +176,11 @@ function parseFrontmatter(data: Record<string, unknown>, slug: string): WorkFron
     tags,
     results,
     link: link as WorkFrontmatter["link"],
+    figma: figma === true,
+    screenshots: parseImageList(screenshots, slug, "screenshots", true),
+    figmaFrames: parseImageList(figmaFrames, slug, "figmaFrames", false)?.map(
+      ({ src, alt }) => ({ src, alt }),
+    ),
   };
 }
 
@@ -139,6 +220,9 @@ function toWorkMeta(work: WorkCase): WorkMeta {
     tags: work.tags,
     results: work.results,
     link: work.link,
+    figma: work.figma,
+    screenshots: work.screenshots,
+    figmaFrames: work.figmaFrames,
   };
 }
 

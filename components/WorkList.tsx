@@ -27,6 +27,8 @@ export default function WorkList() {
             <Link
               key={project.slug}
               href={`/work/${project.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
               className="work-card"
               data-idx={formatIndex(project.order)}
               aria-label={`Read the ${project.title} case study`}

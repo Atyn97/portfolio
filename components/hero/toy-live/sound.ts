@@ -74,6 +74,8 @@ let leafBuf: AudioBuffer | null = null;
 let cueListeners: AbortController | null = null;
 let lastPressAt = -1;
 const lastRustle = new Map<PlantId, number>();
+const turnNodes = new Set<AudioScheduledSourceNode>();
+let turnClickAt = 0;
 
 function audioCtor(): AudioCtor | null {
   if (typeof window === "undefined") return null;
@@ -107,6 +109,7 @@ function stopLive() {
     }
   }
   liveNodes.clear();
+  turnNodes.clear();
   brickVoices = 0;
 }
 
@@ -696,12 +699,115 @@ function onBubblePop() {
   tone.stop(end + 0.01);
 }
 
+function stopCubeTurn() {
+  for (const node of turnNodes) {
+    liveNodes.delete(node);
+    try {
+      node.stop();
+    } catch {
+      /* already stopped */
+    }
+  }
+  turnNodes.clear();
+}
+
+function trackTurn(node: AudioScheduledSourceNode) {
+  turnNodes.add(node);
+  node.addEventListener("ended", () => turnNodes.delete(node));
+}
+
+// One hand-turned layer of a plastic cube: a short rub, then a clack as it locks.
+function onCubeTurn(event: Event) {
+  if (!canPlay() || !heroVisible || !ctx || !master) return;
+  const detail = (event as CustomEvent<{ index?: number; total?: number; duration?: number }>).detail || {};
+  const duration = clamp(detail.duration || 1 / 3, 0.15, 1);
+  const last = typeof detail.index === "number" && detail.index === (detail.total ?? 0) - 1;
+  const start = ctx.currentTime;
+  if (start < turnClickAt) stopCubeTurn(); // turns never pile up
+
+  const pitch = rand(0.94, 1.06);
+  const level = rand(0.85, 1.15);
+  const pace = duration * 3; // 1 at the usual third of a second
+
+  const slide = noiseSource();
+  if (slide) {
+    const len = 0.2 * pace;
+    const peak = 0.05 * level;
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.Q.value = 1.1;
+    band.frequency.setValueAtTime(900 * pitch, start);
+    band.frequency.exponentialRampToValueAtTime(1800 * pitch, start + len);
+    const rub = ctx.createGain();
+    rub.gain.value = 0;
+    rub.gain.setValueAtTime(0, start);
+    // Slightly uneven, like plastic catching as the hand speeds up and slows.
+    rub.gain.linearRampToValueAtTime(peak * 0.7, start + len * 0.25);
+    rub.gain.linearRampToValueAtTime(peak * rand(0.55, 0.75), start + len * 0.35);
+    rub.gain.linearRampToValueAtTime(peak, start + len * 0.5);
+    rub.gain.linearRampToValueAtTime(peak * rand(0.55, 0.7), start + len * 0.65);
+    rub.gain.linearRampToValueAtTime(peak * 0.6, start + len * 0.75);
+    rub.gain.linearRampToValueAtTime(0, start + len);
+    slide.connect(band);
+    band.connect(rub);
+    rub.connect(master);
+    trackTurn(slide);
+    slide.start(start, rand(0, 0.9));
+    slide.stop(start + len + 0.01);
+  }
+
+  const at = start + 0.29 * pace;
+  turnClickAt = at;
+  const clickPitch = pitch * (last ? 0.85 : 1);
+  const clickPeak = 0.09 * level * (last ? 1.2 : 1);
+  const clickLen = last ? 0.06 : 0.04;
+
+  const tap = ctx.createOscillator();
+  tap.type = "sine";
+  tap.frequency.setValueAtTime(260 * 1.3 * clickPitch, at);
+  tap.frequency.exponentialRampToValueAtTime(260 * clickPitch, at + 0.012);
+  tap.frequency.exponentialRampToValueAtTime(260 * 0.8 * clickPitch, at + clickLen);
+  const body = ctx.createGain();
+  body.gain.value = 0;
+  body.gain.setValueAtTime(0, at);
+  body.gain.linearRampToValueAtTime(clickPeak, at + 0.002);
+  body.gain.exponentialRampToValueAtTime(clickPeak * 0.02, at + clickLen - 0.004);
+  body.gain.linearRampToValueAtTime(0, at + clickLen);
+  tap.connect(body);
+  body.connect(master);
+  track(tap);
+  trackTurn(tap);
+  tap.start(at);
+  tap.stop(at + clickLen + 0.01);
+
+  const burst = noiseSource();
+  if (!burst) return;
+  const burstLen = last ? 0.03 : 0.018;
+  const band = ctx.createBiquadFilter();
+  band.type = "bandpass";
+  band.frequency.value = 2400 * clickPitch;
+  band.Q.value = last ? 1 : 1.6;
+  const clack = ctx.createGain();
+  clack.gain.value = 0;
+  clack.gain.setValueAtTime(0, at);
+  clack.gain.linearRampToValueAtTime(clickPeak, at + 0.0015);
+  clack.gain.exponentialRampToValueAtTime(clickPeak * 0.02, at + burstLen);
+  clack.gain.linearRampToValueAtTime(0, at + burstLen + 0.003);
+  burst.connect(band);
+  band.connect(clack);
+  clack.connect(master);
+  trackTurn(burst);
+  burst.start(at, rand(0, 1));
+  burst.stop(at + burstLen + 0.01);
+}
+
 function watchHero() {
   const hero = document.getElementById("hero");
   if (!hero || observer) return;
   observer = new IntersectionObserver(
     (entries) => {
       heroVisible = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio > 0.08);
+      if (!heroVisible) stopCubeTurn();
       syncTyping();
     },
     { threshold: [0, 0.08, 0.2] },
@@ -733,6 +839,8 @@ function mount() {
   window.addEventListener("toy:button-press", onButtonPress, { signal });
   window.addEventListener("toy:button-release", onButtonRelease, { signal });
   window.addEventListener("toy:bubble-pop", onBubblePop, { signal });
+  window.addEventListener("toy:cube-turn", onCubeTurn, { signal });
+  window.addEventListener("toy:cube-turn-stop", stopCubeTurn, { signal });
 }
 
 function unmount() {
@@ -760,6 +868,7 @@ function unmount() {
   cueListeners = null;
   lastRustle.clear();
   lastPressAt = -1;
+  turnClickAt = 0;
   leafBuf = null;
   button = null;
   movingLetters.clear();

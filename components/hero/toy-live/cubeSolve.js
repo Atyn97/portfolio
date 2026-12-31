@@ -65,16 +65,19 @@ export function createCubeLayers(cube, pieces) {
 
   return {
     isSolved: () => remaining === 0,
-    // u in 0..1 across the whole solve
+    // u in 0..1 across the whole solve.
+    // Returns the index of the turn started by this call, or -1. Skipped turns are not reported.
     progress(u) {
       const total = SCRAMBLE.length;
       const at = clamp(u, 0, 1) * total;
       const done = Math.min(total, Math.floor(at));
       while (total - remaining < done) { if (!turning) begin(); end(); }
-      if (remaining === 0) return;
+      if (remaining === 0) return -1;
+      const started = turning ? -1 : done;
       if (!turning) begin();
       const [axis, , turns] = turning.move;
       pivot.quaternion.setFromAxisAngle(AXES[axis], -turns * (Math.PI / 2) * ease(at - done));
+      return started;
     },
     finish() {
       while (remaining > 0) { if (!turning) begin(); end(); }
@@ -187,6 +190,13 @@ export function createCubeSolver({ scene, camera, avatar, headG, arms, layers, c
   let look = 0, lookYaw = 0;
   let speech = null, speechT = 0;
   let obstacles = [];
+  let turnSound = false;
+
+  const stopTurnSound = () => {
+    if (!turnSound) return;
+    turnSound = false;
+    window.dispatchEvent(new Event('toy:cube-turn-stop'));
+  };
 
   const say = (kind) => {
     if (speech === kind) return;
@@ -339,6 +349,7 @@ export function createCubeSolver({ scene, camera, avatar, headG, arms, layers, c
   }
 
   function resetBody() {
+    stopTurnSound();
     for (const a of arms) a.reset();
     look = 0;
     phase = 'idle'; t = 0;
@@ -393,11 +404,19 @@ export function createCubeSolver({ scene, camera, avatar, headG, arms, layers, c
         const lift = TURN_LIFT * ease(Math.min(u, 1 - u) * 12);
         pos.copy(spot); pos.y += lift;
         cubeDrag.place(pos, true);
-        layers.progress(u);
+        const index = layers.progress(u);
+        if (index >= 0) {
+          const total = SCRAMBLE.length;
+          turnSound = true;
+          window.dispatchEvent(new CustomEvent('toy:cube-turn', { detail: { index, total, duration: SOLVE_T / total } }));
+        }
         const wiggle = Math.sin(u * Math.PI * 2 * SCRAMBLE.length * 0.5) * 0.006 * Math.sin(u * Math.PI);
         arm.pose(toLocal(contact, lift + wiggle), 1);
+      } else {
+        stopTurnSound();
       }
       if (t >= SOLVE_T) {
+        turnSound = false; // let the last click ring out
         solved();
         if (reduce) { resetBody(); say('done'); return; }
         phase = 'return'; t = 0;

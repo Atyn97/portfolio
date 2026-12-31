@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import CaseStudyContent from "@/components/work/CaseStudyContent";
 import CaseStudyFigmaCompare from "@/components/work/CaseStudyFigmaCompare";
@@ -5,6 +6,7 @@ import CaseStudyMilestones from "@/components/work/CaseStudyMilestones";
 import CaseStudyScreens from "@/components/work/CaseStudyScreens";
 import { WorkMock } from "@/components/work/WorkMocks";
 import type { WorkCase, WorkMeta } from "@/lib/content";
+import { workImageSize } from "@/lib/work-images";
 
 type CaseStudyViewProps = {
   work: WorkCase;
@@ -16,6 +18,10 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
   const screenshots = work.screenshots ?? [];
   const milestones = work.milestones ?? [];
   const showScreens = screenshots.length > 0;
+  const comparisons = work.comparisons ?? [];
+  const showFigmaCompare = work.figma && comparisons.length > 0;
+  const cover = work.cover;
+  const coverSize = cover ? workImageSize(cover.src) : null;
 
   return (
     <article className="case">
@@ -40,16 +46,32 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
           </Link>
 
           <div className="case-top">
-            <div>
+            <div className="case-intro">
               <div className="kicker">Case study</div>
               <h1>{work.title}</h1>
               <p className="case-sum">{work.summary}</p>
             </div>
-            <div className="case-visual">
-              <span className="work-ph-tag">Placeholder visual</span>
-              <div className="work-mock h-full">
-                <WorkMock slug={work.slug} instance="hero" />
-              </div>
+            <div
+              className={`case-visual${cover ? " case-visual-cover" : ""}`}
+            >
+              {cover && coverSize ? (
+                <Image
+                  src={cover.src}
+                  alt={cover.alt}
+                  width={coverSize.width}
+                  height={coverSize.height}
+                  sizes="(max-width: 980px) 100vw, 45vw"
+                  className="case-cover-img"
+                  priority
+                />
+              ) : (
+                <>
+                  <span className="work-ph-tag">Placeholder visual</span>
+                  <div className="work-mock h-full">
+                    <WorkMock slug={work.slug} instance="hero" />
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -134,11 +156,10 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
             </aside>
           </div>
 
-          {work.figma ? (
+          {showFigmaCompare ? (
             <CaseStudyFigmaCompare
-              slug={work.slug}
               figmaFrames={work.figmaFrames}
-              screenshots={work.screenshots}
+              comparisons={comparisons}
             />
           ) : null}
 

@@ -27,41 +27,45 @@ link:
   href: https://www.kicopro.com
   label: kicopro.com
 figma: true
+cover:
+  src: /work/kicopro/kicopro-app-chat.webp
+  alt: "The KICoPro app: a chat on the right and the generated BPMN diagram on the left"
+figmaFrames:
+  - src: /work/kicopro/figma-chat-wireframe.webp
+    alt: Early grey wireframe of the KICoPro chat page in Figma
+  - src: /work/kicopro/figma-chat.webp
+    alt: High-fidelity Figma design of the KICoPro chat page
+comparisons:
+  - title: Chat page
+    description: A chat on one side and a live diagram on the other. The AI asks follow-up questions until the process is complete.
+    figma:
+      src: /work/kicopro/figma-chat.webp
+      alt: Figma design of the KICoPro chat page with a BPMN diagram and AI chat
+    live:
+      src: /work/kicopro/kicopro-app-chat.webp
+      alt: The live KICoPro chat page generating a BPMN diagram
+  - title: Dashboard
+    description: Teams, workspaces and recent chats in one place.
+    figma:
+      src: /work/kicopro/figma-dashboard.webp
+      alt: Figma design of the KICoPro team dashboard
+    live:
+      src: /work/kicopro/kicopro-app-dashboard.webp
+      alt: The live KICoPro team dashboard
 screenshots:
-  - src: /work/kicopro/kicopro-home-hero.webp
-    alt: "KICoPro home page hero: 'Intelligent process modeling' above a tilted view of the KICoPro app with a BPMN diagram and chat."
-    caption: The KICoPro landing page at www.kicopro.com.
-  - src: /work/kicopro/kicopro-app-chat.webp
-    alt: "The KICoPro app: a chat on the right and the generated BPMN diagram on the left"
-    caption: Describe a process in the chat, and the diagram appears beside it.
   - src: /work/kicopro/kicopro-app-explanation.webp
     alt: The KICoPro app explaining a BPMN process in plain language
-    caption: Plain-language explanations for people new to BPMN.
+    caption: Ask for an explanation and get the process in plain words.
   - src: /work/kicopro/kicopro-app-diagram.webp
     alt: A BPMN diagram for online order fulfilment generated in KICoPro
-    caption: The finished diagram, exported from the editor.
-  - src: /work/kicopro/kicopro-home-features.webp
-    alt: KICoPro 'Our solutions' section showing the Lightning-fast process models feature.
-    caption: Turning text or documents into BPMN diagrams.
-  - src: /work/kicopro/kicopro-home-manual-editing-and-explanations.webp
-    alt: KICoPro feature cards for drag-and-drop diagram editing and plain-language BPMN explanations.
-    caption: Manual editing and beginner-friendly explanations.
-  - src: /work/kicopro/kicopro-home-teamwork-chat.webp
-    alt: KICoPro 'Teamwork in chat' section describing real-time collaboration on process diagrams.
-    caption: Real-time team chat.
-  - src: /work/kicopro/kicopro-research.webp
-    alt: KICoPro Research page with the project overview and goal.
-    caption: The public research page.
-  - src: /work/kicopro/kicopro-news-beta-launch.webp
-    alt: KICoPro news post announcing the public beta on 1 November 2025.
-    caption: Public beta launch, November 2025.
+    caption: The finished diagram, ready to export as .bpmn or PNG.
 milestones:
   - label: Public beta, free to try
     status: beta
     note: Live since Nov 2025 at www.kicopro.com
   - label: Research project (BMBF, with Pentadoc AG and DFKI)
     status: done
-    note: Aug 2024 – Jul 2026
+    note: Aug 2024 – Dec 2026
   - label: Stripe billing and paid plans
     status: in-development
     note: Built, not yet publicly released
@@ -71,15 +75,24 @@ milestones:
 
 Companies need clear process diagrams in BPMN, the standard notation, before they can go digital. Drawing them takes time and expertise that many small and mid-sized companies don't have.
 
+## How it works
+
+- **Describe it in your own words.** Type a process into the chat, use voice input, or upload a document, and KICoPro drafts a BPMN diagram right beside the conversation.
+- **It asks when something is unclear.** If a step is missing, such as what happens after a backorder, the assistant asks instead of guessing.
+- **Plain-language explanations.** Ask what the diagram means, and it explains pools, lanes, tasks and decisions in simple words for people new to BPMN.
+- **Full manual control.** Drag and drop to edit the diagram yourself, choose modelling conventions, and fit it to the view.
+- **Work as a team.** Teammates discuss the same process in a real-time chat.
+- **Take it with you.** Export the diagram as a .bpmn file or a PNG.
+
 ## What I designed
 
 I designed the whole interface from scratch in Figma: a chat on one side and a live diagram on the other, so people can describe a process in their own words and watch it take shape. It was built for non-experts first.
 
 ## What I built
 
-- A bilingual web app in German and English, built with Angular and TypeScript, with drag-and-drop diagram editing and export to .bpmn or image
-- A Node.js backend with real-time team chat over Socket.IO
-- Multi-model LLM integration that turns text or uploaded documents into diagrams
+- The bilingual web app in German and English, built with Angular and TypeScript, with bpmn-js drag-and-drop editing and export to .bpmn or PNG
+- The Node.js backend and real-time team chat over Socket.IO
+- Integration with AI models from the project's AI team, which turn text or uploaded documents into diagrams
 - Stripe billing with Free, Pro and organisation plans, team seats, invoices and usage tracking (built; paid plans not yet publicly released)
 - An admin dashboard, automated tests, and Jenkins CI/CD pipelines for testing and deploying every release
 

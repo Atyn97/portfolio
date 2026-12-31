@@ -368,17 +368,3 @@ export function WorkMock({
   }
 }
 
-export function FigmaPlaceholder() {
-  return (
-    <div className="work-wire" aria-hidden="true">
-      <div className="work-wf-top">
-        <div className="work-wire-b h-[34px] flex-1" />
-      </div>
-      <div className="work-wire-cols">
-        <div className="work-wire-b" />
-        <div className="work-wire-b work-wire-b-main" />
-      </div>
-      <div className="work-wire-b h-10" />
-    </div>
-  );
-}

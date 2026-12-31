@@ -26,6 +26,13 @@ export type WorkImage = {
   caption?: string;
 };
 
+export type WorkComparison = {
+  title: string;
+  description?: string;
+  figma: { src: string; alt: string };
+  live: { src: string; alt: string };
+};
+
 export type WorkFrontmatter = {
   title: string;
   summary: string;
@@ -41,10 +48,12 @@ export type WorkFrontmatter = {
     href: string;
     label: string;
   };
-  /** When true, show the Figma → Final build comparison (KICoPro only). */
+  /** When true, Figma compare can show once comparisons exist (KICoPro). */
   figma: boolean;
+  cover?: { src: string; alt: string };
   screenshots?: WorkImage[];
   figmaFrames?: Array<{ src: string; alt: string }>;
+  comparisons?: WorkComparison[];
   milestones?: WorkMilestone[];
 };
 
@@ -124,6 +133,82 @@ function parseImageList(
   );
 }
 
+function parseCover(
+  value: unknown,
+  slug: string,
+): { src: string; alt: string } | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "object" || value === null) {
+    throw new Error(`Invalid cover in content/work/${slug}.mdx`);
+  }
+  const item = value as Record<string, unknown>;
+  if (typeof item.src !== "string" || !item.src.trim()) {
+    throw new Error(`Missing cover.src in content/work/${slug}.mdx`);
+  }
+  if (typeof item.alt !== "string" || !item.alt.trim()) {
+    throw new Error(`Missing cover.alt in content/work/${slug}.mdx`);
+  }
+  return { src: item.src, alt: item.alt };
+}
+
+function parseComparisons(
+  value: unknown,
+  slug: string,
+): WorkComparison[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    throw new Error(`Invalid comparisons in content/work/${slug}.mdx`);
+  }
+
+  return value.map((item, index) => {
+    if (typeof item !== "object" || item === null) {
+      throw new Error(
+        `Invalid comparisons[${index}] in content/work/${slug}.mdx`,
+      );
+    }
+    const row = item as Record<string, unknown>;
+    if (typeof row.title !== "string" || !row.title.trim()) {
+      throw new Error(
+        `Missing comparisons[${index}].title in content/work/${slug}.mdx`,
+      );
+    }
+    if (row.description !== undefined && typeof row.description !== "string") {
+      throw new Error(
+        `Invalid comparisons[${index}].description in content/work/${slug}.mdx`,
+      );
+    }
+
+    const figma = parseNestedImage(row.figma, slug, `comparisons[${index}].figma`);
+    const live = parseNestedImage(row.live, slug, `comparisons[${index}].live`);
+
+    return {
+      title: row.title,
+      description:
+        typeof row.description === "string" ? row.description : undefined,
+      figma,
+      live,
+    };
+  });
+}
+
+function parseNestedImage(
+  value: unknown,
+  slug: string,
+  field: string,
+): { src: string; alt: string } {
+  if (typeof value !== "object" || value === null) {
+    throw new Error(`Invalid ${field} in content/work/${slug}.mdx`);
+  }
+  const item = value as Record<string, unknown>;
+  if (typeof item.src !== "string" || !item.src.trim()) {
+    throw new Error(`Missing ${field}.src in content/work/${slug}.mdx`);
+  }
+  if (typeof item.alt !== "string" || !item.alt.trim()) {
+    throw new Error(`Missing ${field}.alt in content/work/${slug}.mdx`);
+  }
+  return { src: item.src, alt: item.alt };
+}
+
 function parseMilestones(
   value: unknown,
   slug: string,
@@ -179,8 +264,10 @@ function parseFrontmatter(
     results,
     link,
     figma,
+    cover,
     screenshots,
     figmaFrames,
+    comparisons,
     milestones,
   } = data;
 
@@ -240,10 +327,12 @@ function parseFrontmatter(
     results,
     link: link as WorkFrontmatter["link"],
     figma: figma === true,
+    cover: parseCover(cover, slug),
     screenshots: parseImageList(screenshots, slug, "screenshots", true),
     figmaFrames: parseImageList(figmaFrames, slug, "figmaFrames", false)?.map(
       ({ src, alt }) => ({ src, alt }),
     ),
+    comparisons: parseComparisons(comparisons, slug),
     milestones: parseMilestones(milestones, slug),
   };
 }
@@ -285,8 +374,10 @@ function toWorkMeta(work: WorkCase): WorkMeta {
     results: work.results,
     link: work.link,
     figma: work.figma,
+    cover: work.cover,
     screenshots: work.screenshots,
     figmaFrames: work.figmaFrames,
+    comparisons: work.comparisons,
     milestones: work.milestones,
   };
 }

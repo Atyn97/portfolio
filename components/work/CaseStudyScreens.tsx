@@ -40,6 +40,7 @@ export default function CaseStudyScreens({
         <div className="case-screens-grid">
           {screenshots.map((shot) => {
             const size = workImageSize(shot.src);
+            const isTall = size.height > size.width;
             return (
               <figure key={shot.src} className="case-screen">
                 <button
@@ -55,7 +56,11 @@ export default function CaseStudyScreens({
                       width={size.width}
                       height={size.height}
                       sizes="(max-width: 720px) 100vw, 45vw"
-                      className="case-media-img case-media-contain"
+                      className={
+                        isTall
+                          ? "case-media-img case-media-contain"
+                          : "case-media-img case-media-cover"
+                      }
                       loading="lazy"
                     />
                   </span>

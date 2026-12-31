@@ -1,6 +1,11 @@
 import Image from "next/image";
 import { FigmaPlaceholder, WorkMock } from "@/components/work/WorkMocks";
 import type { WorkImage } from "@/lib/content";
+import {
+  FIGMA_FINAL_BUILD_CAPTION,
+  pickFinalBuildShot,
+  workImageSize,
+} from "@/lib/work-images";
 
 type CaseStudyFigmaCompareProps = {
   slug: string;
@@ -13,9 +18,9 @@ export default function CaseStudyFigmaCompare({
   figmaFrames,
   screenshots,
 }: CaseStudyFigmaCompareProps) {
-  const hasRealFrames = Boolean(figmaFrames && figmaFrames.length > 0);
-  const hasRealShots = Boolean(screenshots && screenshots.length > 0);
-  const useRealImages = hasRealFrames && hasRealShots;
+  const figmaFrame = figmaFrames?.[0];
+  const finalShot = pickFinalBuildShot(screenshots);
+  const finalSize = finalShot ? workImageSize(finalShot.src) : null;
 
   return (
     <div className="case-compare">
@@ -27,17 +32,16 @@ export default function CaseStudyFigmaCompare({
       <div className="case-cmp-grid">
         <div className="case-cmp">
           <div className="case-cap">
-            Figma design{" "}
-            {!useRealImages ? <small>Placeholder</small> : null}
+            Figma design {!figmaFrame ? <small>Placeholder</small> : null}
           </div>
           <div
-            className={`case-area case-area-fig${useRealImages ? " case-area-media" : ""}`}
+            className={`case-area case-area-fig${figmaFrame ? " case-area-media" : ""}`}
           >
-            {useRealImages ? (
+            {figmaFrame ? (
               <Image
-                src={figmaFrames![0].src}
-                alt={figmaFrames![0].alt}
-                width={1200}
+                src={figmaFrame.src}
+                alt={figmaFrame.alt}
+                width={1440}
                 height={900}
                 sizes="(max-width: 720px) 100vw, 40vw"
                 className="case-media-img"
@@ -65,19 +69,19 @@ export default function CaseStudyFigmaCompare({
         </div>
         <div className="case-cmp">
           <div className="case-cap">
-            Final build {!useRealImages ? <small>Placeholder</small> : null}
+            Final build {!finalShot ? <small>Placeholder</small> : null}
           </div>
           <div
-            className={`case-area case-area-fin${useRealImages ? " case-area-media" : ""}`}
+            className={`case-area case-area-fin${finalShot ? " case-area-media case-area-shot" : ""}`}
           >
-            {useRealImages ? (
+            {finalShot && finalSize ? (
               <Image
-                src={screenshots![0].src}
-                alt={screenshots![0].alt}
-                width={1200}
-                height={900}
+                src={finalShot.src}
+                alt={finalShot.alt}
+                width={finalSize.width}
+                height={finalSize.height}
                 sizes="(max-width: 720px) 100vw, 40vw"
-                className="case-media-img"
+                className="case-media-img case-media-contain"
                 loading="lazy"
               />
             ) : (
@@ -86,6 +90,9 @@ export default function CaseStudyFigmaCompare({
               </div>
             )}
           </div>
+          {finalShot ? (
+            <p className="case-cmp-caption">{FIGMA_FINAL_BUILD_CAPTION}</p>
+          ) : null}
         </div>
       </div>
     </div>

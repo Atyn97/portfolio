@@ -1,6 +1,7 @@
 import Link from "next/link";
 import CaseStudyContent from "@/components/work/CaseStudyContent";
 import CaseStudyFigmaCompare from "@/components/work/CaseStudyFigmaCompare";
+import CaseStudyMilestones from "@/components/work/CaseStudyMilestones";
 import CaseStudyScreens from "@/components/work/CaseStudyScreens";
 import { WorkMock } from "@/components/work/WorkMocks";
 import type { WorkCase, WorkMeta } from "@/lib/content";
@@ -13,7 +14,8 @@ type CaseStudyViewProps = {
 
 export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) {
   const screenshots = work.screenshots ?? [];
-  const showScreens = !work.figma && screenshots.length > 0;
+  const milestones = work.milestones ?? [];
+  const showScreens = screenshots.length > 0;
 
   return (
     <article className="case">
@@ -92,6 +94,10 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
             <CaseStudyContent source={work.content} />
 
             <aside className="case-side">
+              {milestones.length > 0 ? (
+                <CaseStudyMilestones milestones={milestones} />
+              ) : null}
+
               {work.results && work.results.length > 0 ? (
                 <div className="case-side-card case-results">
                   <h3>Results</h3>

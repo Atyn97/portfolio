@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useState } from "react";
 import type { WorkImage } from "@/lib/content";
+import { workImageSize } from "@/lib/work-images";
 
 type CaseStudyScreensProps = {
   screenshots: WorkImage[];
@@ -13,6 +14,7 @@ export default function CaseStudyScreens({
 }: CaseStudyScreensProps) {
   const [active, setActive] = useState<WorkImage | null>(null);
   const titleId = useId();
+  const activeSize = active ? workImageSize(active.src) : null;
 
   useEffect(() => {
     if (!active) return;
@@ -36,33 +38,38 @@ export default function CaseStudyScreens({
       <section className="case-screens" aria-labelledby={titleId}>
         <h2 id={titleId}>Screens</h2>
         <div className="case-screens-grid">
-          {screenshots.map((shot) => (
-            <figure key={shot.src} className="case-screen">
-              <button
-                type="button"
-                className="case-screen-btn"
-                onClick={() => setActive(shot)}
-                aria-label={`View larger: ${shot.alt}`}
-              >
-                <Image
-                  src={shot.src}
-                  alt={shot.alt}
-                  width={1200}
-                  height={900}
-                  sizes="(max-width: 720px) 100vw, 45vw"
-                  className="case-media-img"
-                  loading="lazy"
-                />
-              </button>
-              {shot.caption ? (
-                <figcaption>{shot.caption}</figcaption>
-              ) : null}
-            </figure>
-          ))}
+          {screenshots.map((shot) => {
+            const size = workImageSize(shot.src);
+            return (
+              <figure key={shot.src} className="case-screen">
+                <button
+                  type="button"
+                  className="case-screen-btn"
+                  onClick={() => setActive(shot)}
+                  aria-label={`View larger: ${shot.alt}`}
+                >
+                  <span className="case-screen-frame">
+                    <Image
+                      src={shot.src}
+                      alt={shot.alt}
+                      width={size.width}
+                      height={size.height}
+                      sizes="(max-width: 720px) 100vw, 45vw"
+                      className="case-media-img case-media-contain"
+                      loading="lazy"
+                    />
+                  </span>
+                </button>
+                {shot.caption ? (
+                  <figcaption>{shot.caption}</figcaption>
+                ) : null}
+              </figure>
+            );
+          })}
         </div>
       </section>
 
-      {active ? (
+      {active && activeSize ? (
         <div
           className="case-lightbox"
           role="dialog"
@@ -85,8 +92,8 @@ export default function CaseStudyScreens({
             <Image
               src={active.src}
               alt={active.alt}
-              width={1600}
-              height={1200}
+              width={activeSize.width}
+              height={activeSize.height}
               sizes="100vw"
               className="case-lightbox-img"
               loading="eager"

@@ -924,6 +924,60 @@ html {
   display: grid;
   gap: 8px;
 }
+.case-milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.case-milestone-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.case-milestone-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--color-text);
+  line-height: 1.35;
+  min-width: 0;
+}
+.case-status-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.case-status-pill-live,
+.case-status-pill-done {
+  background: #6e4729;
+  color: #fff;
+}
+.case-status-pill-beta {
+  background: #d8c3a5;
+  color: #3b2a20;
+}
+.case-status-pill-in-development,
+.case-status-pill-not-released {
+  background: transparent;
+  color: #6e4729;
+  border: 1px solid #6e4729;
+}
+.case-milestone-note {
+  margin: 6px 0 0;
+  color: #6b5647;
+  font-size: 13px;
+  line-height: 1.45;
+}
 .case-compare,
 .case-screens {
   margin-top: 64px;
@@ -953,13 +1007,20 @@ html {
   border: 1px solid #d8c3a5;
   border-radius: 4px;
   overflow: hidden;
-  background: var(--color-paper);
+  background: #f4eee6;
   cursor: zoom-in;
   transition: border-color 0.2s;
 }
 .case-screen-btn:hover,
 .case-screen-btn:focus-visible {
   border-color: var(--color-brown);
+}
+.case-screen-frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1600 / 893;
+  background: #f4eee6;
 }
 .case-screen figcaption {
   margin-top: 10px;
@@ -972,6 +1033,13 @@ html {
   width: 100%;
   height: auto;
 }
+.case-media-contain {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
 .case-area-media {
   height: auto;
   min-height: 220px;
@@ -980,10 +1048,29 @@ html {
   display: grid;
   place-items: center;
 }
+.case-area-shot {
+  aspect-ratio: 1600 / 893;
+  height: auto;
+  min-height: 0;
+  background: #f4eee6;
+  overflow: hidden;
+}
 .case-area-media .case-media-img {
   width: 100%;
   height: auto;
   object-fit: contain;
+}
+.case-area-shot .case-media-contain {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+.case-cmp-caption {
+  margin: 10px 0 0;
+  color: #6b5647;
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 .case-lightbox {
   position: fixed;
@@ -1007,7 +1094,7 @@ html {
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(100vh - 120px);
+  max-width: 100%;
   object-fit: contain;
 }
 .case-lightbox-inner p {
@@ -1078,6 +1165,9 @@ html {
 .case-area-fin {
   background: var(--color-tan-light);
   padding: 24px 24px 0;
+}
+.case-area-fin.case-area-shot {
+  padding: 0;
 }
 .case-arrow-mid {
   width: 44px;

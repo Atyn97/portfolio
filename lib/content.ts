@@ -4,6 +4,22 @@ import matter from "gray-matter";
 
 const WORK_DIR = path.join(process.cwd(), "content", "work");
 
+export const MILESTONE_STATUSES = [
+  "live",
+  "beta",
+  "done",
+  "in-development",
+  "not-released",
+] as const;
+
+export type MilestoneStatus = (typeof MILESTONE_STATUSES)[number];
+
+export type WorkMilestone = {
+  label: string;
+  status: MilestoneStatus;
+  note?: string;
+};
+
 export type WorkImage = {
   src: string;
   alt: string;
@@ -29,6 +45,7 @@ export type WorkFrontmatter = {
   figma: boolean;
   screenshots?: WorkImage[];
   figmaFrames?: Array<{ src: string; alt: string }>;
+  milestones?: WorkMilestone[];
 };
 
 export type WorkMeta = WorkFrontmatter & {
@@ -41,6 +58,13 @@ export type WorkCase = WorkMeta & {
 
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isMilestoneStatus(value: unknown): value is MilestoneStatus {
+  return (
+    typeof value === "string" &&
+    (MILESTONE_STATUSES as readonly string[]).includes(value)
+  );
 }
 
 function parseWorkImage(
@@ -100,6 +124,44 @@ function parseImageList(
   );
 }
 
+function parseMilestones(
+  value: unknown,
+  slug: string,
+): WorkMilestone[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    throw new Error(`Invalid milestones in content/work/${slug}.mdx`);
+  }
+
+  return value.map((item, index) => {
+    if (typeof item !== "object" || item === null) {
+      throw new Error(`Invalid milestones[${index}] in content/work/${slug}.mdx`);
+    }
+    const row = item as Record<string, unknown>;
+    if (typeof row.label !== "string" || !row.label.trim()) {
+      throw new Error(
+        `Missing milestones[${index}].label in content/work/${slug}.mdx`,
+      );
+    }
+    if (!isMilestoneStatus(row.status)) {
+      throw new Error(
+        `Invalid milestones[${index}].status in content/work/${slug}.mdx`,
+      );
+    }
+    if (row.note !== undefined && typeof row.note !== "string") {
+      throw new Error(
+        `Invalid milestones[${index}].note in content/work/${slug}.mdx`,
+      );
+    }
+
+    return {
+      label: row.label,
+      status: row.status,
+      note: typeof row.note === "string" ? row.note : undefined,
+    };
+  });
+}
+
 function parseFrontmatter(
   data: Record<string, unknown>,
   slug: string,
@@ -119,6 +181,7 @@ function parseFrontmatter(
     figma,
     screenshots,
     figmaFrames,
+    milestones,
   } = data;
 
   if (typeof title !== "string" || !title.trim()) {
@@ -181,6 +244,7 @@ function parseFrontmatter(
     figmaFrames: parseImageList(figmaFrames, slug, "figmaFrames", false)?.map(
       ({ src, alt }) => ({ src, alt }),
     ),
+    milestones: parseMilestones(milestones, slug),
   };
 }
 
@@ -223,6 +287,7 @@ function toWorkMeta(work: WorkCase): WorkMeta {
     figma: work.figma,
     screenshots: work.screenshots,
     figmaFrames: work.figmaFrames,
+    milestones: work.milestones,
   };
 }
 
@@ -253,4 +318,19 @@ export function getAdjacentWork(slug: string): {
     prev: prev?.slug === slug ? null : prev,
     next: next?.slug === slug ? null : next,
   };
+}
+
+export function milestoneStatusLabel(status: MilestoneStatus): string {
+  switch (status) {
+    case "live":
+      return "Live";
+    case "beta":
+      return "Beta";
+    case "done":
+      return "Done";
+    case "in-development":
+      return "In development";
+    case "not-released":
+      return "Not released";
+  }
 }

@@ -10,7 +10,11 @@ const CUBE_TEXT = {
   done: "Done, here you go!",
 };
 
-type Kind = "first" | "second" | "cube";
+const MISU_TEXT = "Careful with Misu! She gets a bit nervous around new people.";
+const MISU_AFTER_MS = 600; // let the hiss land first
+const MISU_OPEN_MS = 4500;
+
+type Kind = "first" | "second" | "cube" | "misu";
 
 type SceneApi = {
   projectSpeechAnchor: () => { x: number; y: number; visible: boolean } | null;
@@ -65,6 +69,9 @@ export function startSpeechBubble(
   let cubeMoved = false;
   let stopped = false;
   let revealId = 0;
+  let misuTimer = 0; // pending open, then the auto close
+  let misuPending = false;
+  let tipAfterCube = false;
 
   const setText = (text: string) => {
     if (textEl) textEl.textContent = text;
@@ -196,7 +203,7 @@ export function startSpeechBubble(
   const scheduleSecond = () => {
     if (stopped || secondDismissed || cubeMoved || scene.cubeMoved?.() || !petted) return;
     if (portraitView()) return;
-    if (!firstDismissed || shown || hiding) return;
+    if (!firstDismissed || shown || hiding || misuPending) return;
     window.clearTimeout(secondTimer);
     secondTimer = window.setTimeout(() => show("second"), SECOND_AFTER_MS);
   };
@@ -228,11 +235,61 @@ export function startSpeechBubble(
     else if (!portraitView()) scheduleSecond();
   };
 
+  const clearMisu = () => {
+    window.clearTimeout(misuTimer);
+    misuTimer = 0;
+    misuPending = false;
+  };
+
+  const showMisu = () => {
+    clearMisu();
+    if (stopped) return;
+    if (which === "cube") {
+      scheduleSecond();
+      return;
+    }
+    // An open cube tip steps aside without being dismissed and returns afterwards.
+    window.clearTimeout(hideTimer);
+    window.clearTimeout(secondTimer);
+    cancelAnimationFrame(raf);
+    which = "misu";
+    shown = true;
+    hiding = false;
+    setText(MISU_TEXT);
+    bubble.hidden = false;
+    bubble.classList.toggle("is-reduced", reduceMotion.matches);
+    bubble.classList.remove("is-hiding");
+    reveal("misu");
+    place();
+    misuTimer = window.setTimeout(() => {
+      misuTimer = 0;
+      if (stopped || which !== "misu" || hiding) return;
+      startHide();
+      hideTimer = window.setTimeout(() => {
+        finishHide();
+        scheduleSecond();
+      }, HIDE_MS);
+    }, MISU_OPEN_MS);
+  };
+
+  const onMisuPet = (event: Event) => {
+    if (stopped) return;
+    if ((event as CustomEvent<{ cat?: string }>).detail?.cat !== "tiramisu") return;
+    if (misuTimer) return; // already open or about to open
+    if (which === "cube" && !hiding) return;
+    window.clearTimeout(secondTimer);
+    secondTimer = 0;
+    misuPending = true;
+    misuTimer = window.setTimeout(showMisu, MISU_AFTER_MS);
+  };
+
   // Cube-solving bubbles take over the same bubble and ignore the dismissed tips.
   const onCubeSpeech = (event: Event) => {
     if (stopped) return;
     const say = (event as CustomEvent<{ say: keyof typeof CUBE_TEXT | null }>).detail?.say;
     if (say && CUBE_TEXT[say]) {
+      if (which === "misu" || misuPending) tipAfterCube = true;
+      clearMisu();
       window.clearTimeout(hideTimer);
       window.clearTimeout(secondTimer);
       cancelAnimationFrame(raf);
@@ -255,10 +312,15 @@ export function startSpeechBubble(
         window.clearTimeout(timer);
         timer = window.setTimeout(() => show("first"), SHOW_AFTER_MS);
       }
+      if (tipAfterCube) {
+        tipAfterCube = false;
+        scheduleSecond();
+      }
     }, HIDE_MS);
   };
 
   window.addEventListener("toy:cube-speech", onCubeSpeech);
+  window.addEventListener("toy:cat-petted", onMisuPet);
   if (!tipsDone) {
     window.addEventListener("toy:cat-petted", onPet);
     window.addEventListener("toy:cube-moved", onCube);
@@ -271,9 +333,11 @@ export function startSpeechBubble(
     window.clearTimeout(timer);
     window.clearTimeout(secondTimer);
     window.clearTimeout(hideTimer);
+    clearMisu();
     cancelAnimationFrame(raf);
-    if (which === "cube") finishHide();
+    if (which === "cube" || which === "misu") finishHide();
     window.removeEventListener("toy:cube-speech", onCubeSpeech);
+    window.removeEventListener("toy:cat-petted", onMisuPet);
     window.removeEventListener("toy:cat-petted", onPet);
     window.removeEventListener("toy:cube-moved", onCube);
     window.removeEventListener("resize", onResize);

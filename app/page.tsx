@@ -1,3 +1,4 @@
+import About from "@/components/About";
 import FlowDemo from "@/components/FlowDemo";
 import Hero from "@/components/Hero";
 import ToyLoader from "@/components/hero/toy-live/ToyLoader";
@@ -11,26 +12,11 @@ export default function Home() {
         <Hero />
         <FlowDemo />
         <WorkList />
-
-        <section
-          id="about"
-          className="border-t border-line py-28"
-          aria-labelledby="about-heading"
-        >
-          <div className="wrap">
-            <h2 id="about-heading" className="text-3xl text-text sm:text-4xl">
-              About
-            </h2>
-            <p className="mt-3 max-w-lg text-muted">
-              Bio and process content land here next. Placeholder height keeps
-              scroll-spy easy to check.
-            </p>
-          </div>
-        </section>
+        <About />
 
         <section
           id="contact"
-          className="border-t border-line bg-bg2 py-28"
+          className="border-t border-line py-28"
           aria-labelledby="contact-heading"
         >
           <div className="wrap">

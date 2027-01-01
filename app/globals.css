@@ -444,6 +444,118 @@ html {
 #work {
   padding: 96px 0;
 }
+
+/* About + process */
+.about {
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg2);
+  padding: 96px 0;
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 64px;
+  align-items: start;
+}
+.about h2 {
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 400;
+  line-height: 1.06;
+  margin: 0 0 18px;
+}
+.about p {
+  color: var(--color-muted);
+  font-size: 17px;
+  margin: 0 0 1em;
+}
+.about p:last-child {
+  margin-bottom: 0;
+}
+.facts {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--color-text);
+}
+.fact {
+  display: flex;
+  gap: 18px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+.fact .ic {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-tan);
+  color: var(--color-brown);
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+.fact b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 23px;
+  display: block;
+  line-height: 1.2;
+}
+.fact span:not(.ic) {
+  color: var(--color-muted);
+  font-size: 14.5px;
+}
+.how-title {
+  margin: 72px 0 0;
+  font-size: 32px;
+  font-weight: 400;
+}
+.how-title span {
+  font-style: italic;
+  color: var(--color-brown);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-top: 48px;
+  border-top: 1px solid var(--color-text);
+}
+.step {
+  position: relative;
+  padding: 30px 32px 10px 0;
+  background: transparent;
+  border: 0;
+}
+.step + .step {
+  padding-left: 32px;
+  border-left: 1px solid var(--color-line);
+}
+.step .n {
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--color-brown);
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+.step .n::before {
+  content: "0";
+}
+.step h3 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+.step p {
+  color: var(--color-muted);
+  font-size: 15px;
+  margin: 0;
+}
 .sec-head h2 {
   font-size: clamp(38px, 4.4vw, 58px);
   margin: 0 0 14px;
@@ -1395,6 +1507,9 @@ html {
   .work-card::before {
     font-size: 52px;
   }
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
   .case-top {
     grid-template-columns: 1fr;
     grid-template-areas:
@@ -1420,7 +1535,8 @@ html {
 }
 
 @media (max-width: 720px) {
-  #work {
+  #work,
+  .about {
     padding: 68px 0;
   }
   .work-card {
@@ -1430,6 +1546,17 @@ html {
       "mock mock";
     gap: 18px 14px;
     padding: 26px 0;
+  }
+  .steps {
+    grid-template-columns: 1fr;
+  }
+  .step {
+    padding: 24px 0;
+  }
+  .step + .step {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--color-line);
   }
   .work-card::before {
     font-size: 42px;

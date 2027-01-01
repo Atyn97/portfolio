@@ -16,6 +16,31 @@ tags:
   - React Native
   - Supabase
   - In development
+figma: false
+cover:
+  src: /work/tumboh/tumboh-pokok.webp
+  alt: "TumBoh's Pokok screen with a fruiting pixel-art tree and today's habits at 80%"
+prototype:
+  src: /work/tumboh/prototype/index.html?demo=1
+  poster: /work/tumboh/tumboh-splash.webp
+  title: Try the TumBoh prototype
+  note: An interactive prototype with demo data. Tick habits, press "Hari seterusnya" to move to the next day, and watch the tree grow. Everything stays in your browser.
+screenshots:
+  - src: /work/tumboh/tumboh-pokok.webp
+    alt: TumBoh Pokok (tree) screen showing a healthy fruiting pixel-art tree, and today's habits at 80%, above the daily goal.
+    caption: Complete at least 80% of your daily habits and your tree grows.
+  - src: /work/tumboh/tumboh-taman.webp
+    alt: TumBoh Taman Syurga (Paradise Garden) screen with a 2D pixel garden, two of twelve sections unlocked.
+    caption: Every 30 successful days unlocks a new part of the garden.
+  - src: /work/tumboh/tumboh-analisis.webp
+    alt: TumBoh Analisis screen with current and best streaks and weekly, monthly and overall progress.
+    caption: Track streaks and progress over time.
+  - src: /work/tumboh/tumboh-refleksi.webp
+    alt: TumBoh Refleksi Harian (daily reflection) screen with a gratitude prompt and six mood choices.
+    caption: Reflect on the day and record how you feel.
+  - src: /work/tumboh/tumboh-rakan.webp
+    alt: TumBoh Rakan (friends) screen with demo friends, their trees and streaks.
+    caption: Visit friends' gardens and encourage one another.
 milestones:
   - label: Habit tracker app
     status: in-development
@@ -24,22 +49,19 @@ milestones:
 
 ## The idea
 
-Keeping up good daily habits is hard to stick with. TumBoh makes it feel like a game: a pixel-art habit tracker in Bahasa Melayu where completing at least 80% of your daily habits counts as a “hari sempurna”, your tree grows, and over 12 months you unlock a garden you can explore.
+TumBoh is a pixel-art habit tracker in Bahasa Melayu that turns good daily habits into a tree and, over a year, a whole garden. It's for Muslim families who want a gentle, motivating way to stay consistent.
 
-## What I designed
+## How it works
 
-- A warm pixel-art look with friendly avatars
-- A simple daily checklist
-- A 12-month journey with a new garden section to unlock each month
-- Reflections, friends, and child accounts that parents manage
+- **Daily habits in Malay.** Track habits like praying on time, reading the Quran, guarding your speech and spreading kindness, or add your own, and tick them off one by one or all at once.
+- **A tree that grows with you.** A day counts when at least 80% of habits are done. Your tree grows through six stages, from a seed to a fruiting tree by day 21.
+- **Wilting, not punishment.** Miss a day and the tree wilts; a good day brings it back. Miss two in a row and you plant a new seed, without losing your monthly progress.
+- **A 12-month journey.** Every 30 successful days unlocks one of 12 sections of Taman Syurga, a 2D pixel garden you can walk around with a joystick or the keyboard.
+- **Daily reflection.** Answer a short prompt, pick one of six moods, and look back on past reflections.
+- **History and analysis.** A calendar of past days, current and best streaks, weekly, monthly and overall progress, and a shareable progress card.
+- **Friends and family.** Add friends with a code, visit their gardens and send encouragement. Separate family profiles let parents decide whether children can use the friends feature.
+- **Private by default.** The prototype keeps everything on the device, with no account needed.
 
-## What I'm building
+## What I designed and built
 
-- A mobile app in Expo and React Native with TypeScript
-- Supabase for sign-in and cloud sync, with row-level security so each family only sees its own data
-- Offline-first storage, so the app works without internet and syncs later
-- Unit tests for the habit and progress rules
-
-## Process
-
-I built a working web prototype first to test the idea and the game rules, wrote a funding proposal, and am now turning it into a mobile app.
+I designed TumBoh's pixel-art style, screens and Malay copy, and turned them into a working interactive prototype to test the idea. I'm now building the real app in Expo, React Native and TypeScript, with Supabase for accounts and sync.

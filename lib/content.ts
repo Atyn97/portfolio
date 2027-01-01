@@ -33,6 +33,13 @@ export type WorkComparison = {
   live: { src: string; alt: string };
 };
 
+export type WorkPrototype = {
+  src: string;
+  poster?: string;
+  title?: string;
+  note?: string;
+};
+
 export type WorkFrontmatter = {
   title: string;
   summary: string;
@@ -54,6 +61,7 @@ export type WorkFrontmatter = {
   screenshots?: WorkImage[];
   figmaFrames?: Array<{ src: string; alt: string }>;
   comparisons?: WorkComparison[];
+  prototype?: WorkPrototype;
   milestones?: WorkMilestone[];
 };
 
@@ -149,6 +157,36 @@ function parseCover(
     throw new Error(`Missing cover.alt in content/work/${slug}.mdx`);
   }
   return { src: item.src, alt: item.alt };
+}
+
+function parsePrototype(
+  value: unknown,
+  slug: string,
+): WorkPrototype | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "object" || value === null) {
+    throw new Error(`Invalid prototype in content/work/${slug}.mdx`);
+  }
+  const item = value as Record<string, unknown>;
+  if (typeof item.src !== "string" || !item.src.trim()) {
+    throw new Error(`Missing prototype.src in content/work/${slug}.mdx`);
+  }
+  if (item.poster !== undefined && typeof item.poster !== "string") {
+    throw new Error(`Invalid prototype.poster in content/work/${slug}.mdx`);
+  }
+  if (item.title !== undefined && typeof item.title !== "string") {
+    throw new Error(`Invalid prototype.title in content/work/${slug}.mdx`);
+  }
+  if (item.note !== undefined && typeof item.note !== "string") {
+    throw new Error(`Invalid prototype.note in content/work/${slug}.mdx`);
+  }
+
+  return {
+    src: item.src,
+    poster: typeof item.poster === "string" ? item.poster : undefined,
+    title: typeof item.title === "string" ? item.title : undefined,
+    note: typeof item.note === "string" ? item.note : undefined,
+  };
 }
 
 function parseComparisons(
@@ -268,6 +306,7 @@ function parseFrontmatter(
     screenshots,
     figmaFrames,
     comparisons,
+    prototype,
     milestones,
   } = data;
 
@@ -333,6 +372,7 @@ function parseFrontmatter(
       ({ src, alt }) => ({ src, alt }),
     ),
     comparisons: parseComparisons(comparisons, slug),
+    prototype: parsePrototype(prototype, slug),
     milestones: parseMilestones(milestones, slug),
   };
 }
@@ -378,6 +418,7 @@ function toWorkMeta(work: WorkCase): WorkMeta {
     screenshots: work.screenshots,
     figmaFrames: work.figmaFrames,
     comparisons: work.comparisons,
+    prototype: work.prototype,
     milestones: work.milestones,
   };
 }

@@ -42,14 +42,24 @@ export default function CaseStudyScreens({
             const size = workImageSize(shot.src);
             const isTall = size.height > size.width;
             return (
-              <figure key={shot.src} className="case-screen">
+              <figure
+                key={shot.src}
+                className={`case-screen${isTall ? " case-screen-tall" : ""}`}
+              >
                 <button
                   type="button"
                   className="case-screen-btn"
                   onClick={() => setActive(shot)}
                   aria-label={`View larger: ${shot.alt}`}
                 >
-                  <span className="case-screen-frame">
+                  <span
+                    className="case-screen-frame"
+                    style={{
+                      aspectRatio: isTall
+                        ? `${size.width} / ${size.height}`
+                        : "1600 / 893",
+                    }}
+                  >
                     <Image
                       src={shot.src}
                       alt={shot.alt}

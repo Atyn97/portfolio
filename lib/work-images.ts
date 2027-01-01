@@ -15,5 +15,8 @@ export function workImageSize(src: string): { width: number; height: number } {
   if (src.includes("figma-chat")) {
     return { width: 1082, height: 770 };
   }
+  if (src.includes("/work/tumboh/")) {
+    return { width: 780, height: 1688 };
+  }
   return { width: 1440, height: 900 };
 }

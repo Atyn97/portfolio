@@ -3,6 +3,7 @@ import Link from "next/link";
 import CaseStudyContent from "@/components/work/CaseStudyContent";
 import CaseStudyFigmaCompare from "@/components/work/CaseStudyFigmaCompare";
 import CaseStudyMilestones from "@/components/work/CaseStudyMilestones";
+import CaseStudyPrototype from "@/components/work/CaseStudyPrototype";
 import CaseStudyScreens from "@/components/work/CaseStudyScreens";
 import { WorkMock } from "@/components/work/WorkMocks";
 import type { WorkCase, WorkMeta } from "@/lib/content";
@@ -20,6 +21,7 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
   const showScreens = screenshots.length > 0;
   const comparisons = work.comparisons ?? [];
   const showFigmaCompare = work.figma && comparisons.length > 0;
+  const prototype = work.prototype;
   const cover = work.cover;
   const coverSize = cover ? workImageSize(cover.src) : null;
 
@@ -52,7 +54,18 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
               <p className="case-sum">{work.summary}</p>
             </div>
             <div
-              className={`case-visual${cover ? " case-visual-cover" : ""}`}
+              className={`case-visual${cover ? " case-visual-cover" : ""}${
+                coverSize && coverSize.height > coverSize.width
+                  ? " case-visual-cover-portrait"
+                  : ""
+              }`}
+              style={
+                coverSize
+                  ? {
+                      aspectRatio: `${coverSize.width} / ${coverSize.height}`,
+                    }
+                  : undefined
+              }
             >
               {cover && coverSize ? (
                 <Image
@@ -162,6 +175,8 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
               comparisons={comparisons}
             />
           ) : null}
+
+          {prototype ? <CaseStudyPrototype prototype={prototype} /> : null}
 
           {showScreens ? (
             <CaseStudyScreens screenshots={screenshots} />

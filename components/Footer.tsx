@@ -1,3 +1,5 @@
+import SmartLink from "@/components/SmartLink";
+
 export default function Footer() {
   return (
     <footer className="border-t border-line py-[30px] text-sm text-muted">
@@ -7,14 +9,12 @@ export default function Footer() {
         </span>
         <span className="text-sm text-muted">
           Also building{" "}
-          <a
+          <SmartLink
             href="https://pixelkraf.com"
-            target="_blank"
-            rel="noopener noreferrer"
             className="font-serif text-lg text-brown-deep italic hover:underline"
           >
             Pixelkraf
-          </a>
+          </SmartLink>
         </span>
       </div>
     </footer>

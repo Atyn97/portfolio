@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
+import SmartLink from "@/components/SmartLink";
 import type { WorkPrototype } from "@/lib/content";
 import { workImageSize } from "@/lib/work-images";
 
@@ -84,9 +85,9 @@ export default function CaseStudyPrototype({
       </div>
 
       <div className="case-prototype-actions">
-        <a href={prototype.src} target="_blank" rel="noopener noreferrer">
+        <SmartLink href={prototype.src} openInNewTab>
           Open full screen ↗
-        </a>
+        </SmartLink>
         <button
           type="button"
           className="case-prototype-restart"

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import SmartLink from "@/components/SmartLink";
 import CaseStudyContent from "@/components/work/CaseStudyContent";
 import CaseStudyFigmaCompare from "@/components/work/CaseStudyFigmaCompare";
 import CaseStudyMilestones from "@/components/work/CaseStudyMilestones";
@@ -29,7 +29,7 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
     <article className="case">
       <section className="case-hero">
         <div className="wrap">
-          <Link href="/#work" className="case-back">
+          <SmartLink href="/#work" className="case-back">
             <svg
               width="18"
               height="18"
@@ -45,7 +45,7 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
               <path d="m11 18-6-6 6-6" />
             </svg>
             Back to work
-          </Link>
+          </SmartLink>
 
           <div className="case-top">
             <div className="case-intro">
@@ -148,13 +148,9 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
                 <div className="case-side-card">
                   <h3>Live product</h3>
                   <p>
-                    <a
-                      href={work.link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <SmartLink href={work.link.href}>
                       {work.link.label} ↗
-                    </a>
+                    </SmartLink>
                   </p>
                 </div>
               ) : null}
@@ -163,7 +159,7 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
                 <h3>Want to talk about it?</h3>
                 <p>
                   I can walk you through the design decisions and the code.{" "}
-                  <Link href="/#contact">Get in touch</Link>.
+                  <SmartLink href="/#contact">Get in touch</SmartLink>.
                 </p>
               </div>
             </aside>
@@ -184,28 +180,24 @@ export default function CaseStudyView({ work, prev, next }: CaseStudyViewProps) 
 
           <nav className="case-nav" aria-label="Case study navigation">
             {prev ? (
-              <Link
+              <SmartLink
                 href={`/work/${prev.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="case-nav-link"
               >
                 <small>← Previous project</small>
                 <b>{prev.title}</b>
-              </Link>
+              </SmartLink>
             ) : (
               <span />
             )}
             {next ? (
-              <Link
+              <SmartLink
                 href={`/work/${next.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="case-nav-link case-nav-link-next"
               >
                 <small>Next project →</small>
                 <b>{next.title}</b>
-              </Link>
+              </SmartLink>
             ) : null}
           </nav>
         </div>

@@ -2213,7 +2213,7 @@ function sectionScene(c,i,ox,oy){
 
 var ART_ALIAS={anggur:'tin',bidara:'zaitun',pisang:'kurma',labu:'delima'};
 ['tick','tickall'].forEach(function(k){var f=A[k];A[k]=function(v){var b=journey().done;f(v);var a=journey().done;if(a>b)queueUnlock(a)}});
-try{if(/[?&]demo=1/.test(location.search)){STORE.demoMode=true;if(!STORE.onboarded&&!STORE.demoLoaded){setTimeout(function(){applyRichDemo('url')},0)}}}catch(e){}
+try{if(/[?&]demo=1/.test(location.search)){STORE.demoMode=true;var wantFresh=/[?&]fresh=1/.test(location.search);if(wantFresh||(!STORE.onboarded&&!STORE.demoLoaded)){setTimeout(function(){applyRichDemo('url')},0)}}}catch(e){}
 
 /* ============ DATA DEMO KAYA (v6.1) ============ */
 function demoISO(daysAgo){var t=new Date();t.setDate(t.getDate()-daysAgo);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
@@ -2261,6 +2261,11 @@ function applyRichDemo(src){
   var ps=buildRichDemo();
   STORE.profiles=ps;STORE.activeId=ps[0].id;S=ps[0];STORE.onboarded=true;STORE.demoLoaded=true;
   STORE.demoMode=true;STORE.demoOpen=false;
+  if(/[?&]fresh=1/.test(location.search)){
+    // Empty today's checklist for the main profile only so visitors tick habits themselves.
+    S.log[S.day]={ids:[],total:S.habits.length};
+    if(S.wateredDay===S.day)S.wateredDay=0;
+  }
   save();closeModal();
   UI.page='pokok';UI.histMonth=null;UI.histDay=null;UI.gardenSel=null;UI.mood=(refOf(S.day)||{}).mood||'';
   render();window.scrollTo(0,0);

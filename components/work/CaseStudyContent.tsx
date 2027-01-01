@@ -1,5 +1,6 @@
 import type { MDXComponents } from "mdx/types";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import SmartLink from "@/components/SmartLink";
 
 const components: MDXComponents = {
   h2: ({ children }) => <h2>{children}</h2>,
@@ -8,11 +9,8 @@ const components: MDXComponents = {
   li: ({ children }) => <li>{children}</li>,
   strong: ({ children }) => <strong>{children}</strong>,
   em: ({ children }) => <em>{children}</em>,
-  a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) =>
+    href ? <SmartLink href={href}>{children}</SmartLink> : <span>{children}</span>,
 };
 
 export default function CaseStudyContent({ source }: { source: string }) {

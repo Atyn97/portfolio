@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Instrument_Serif, Inter } from "next/font/google";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
+import SmartLink from "@/components/SmartLink";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -39,12 +40,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fraunces.variable} ${instrumentSerif.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-bg font-sans text-text">
-        <a
+        <SmartLink
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:bg-paper focus:px-3 focus:py-2"
         >
           Skip to content
-        </a>
+        </SmartLink>
         <Nav />
         <div className="flex flex-1 flex-col">{children}</div>
         <Footer />

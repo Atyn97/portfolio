@@ -1,3 +1,4 @@
+import SmartLink from "@/components/SmartLink";
 import ToyLiveHeroMount from "@/components/hero/toy-live/ToyLiveHeroMount";
 import "@/components/hero/toy-live/toy-live-hero.css";
 
@@ -29,16 +30,16 @@ export default function Hero() {
         </div>
         <div className="intro-piece" id="introBottom">
           <div className="cta">
-            <a className="btn btn-dark" href="#work">
+            <SmartLink className="btn btn-dark" href="#work">
               See my work →
-            </a>
-            <a
+            </SmartLink>
+            <SmartLink
               className="btn btn-outline"
               href="/CV.pdf"
               download="Fatin_Nooraina_CV.pdf"
             >
               Download CV
-            </a>
+            </SmartLink>
           </div>
           <p className="stack">
             <b>Working with</b> <span className="sk">Figma ·</span>{" "}
@@ -63,16 +64,16 @@ export default function Hero() {
           I design it in Figma, then build it for real.
         </p>
         <div className="cta">
-          <a className="btn btn-dark" href="#work">
+          <SmartLink className="btn btn-dark" href="#work">
             See my work →
-          </a>
-          <a
+          </SmartLink>
+          <SmartLink
             className="btn btn-outline"
             href="/CV.pdf"
             download="Fatin_Nooraina_CV.pdf"
           >
             Download CV
-          </a>
+          </SmartLink>
         </div>
         <p className="stack">
           <b>Working with</b> <span className="sk">Figma ·</span>{" "}

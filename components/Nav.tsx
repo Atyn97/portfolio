@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import SmartLink from "@/components/SmartLink";
 
 const SECTIONS = ["work", "about", "contact"] as const;
 
@@ -117,7 +117,7 @@ export default function Nav() {
       }`}
     >
       <div className="wrap relative flex h-[74px] items-center justify-between">
-        <Link
+        <SmartLink
           href="/#top"
           className={`flex items-baseline gap-2.5 font-serif text-2xl tracking-[0.005em] transition-[opacity,translate,visibility] duration-250 ease-out motion-reduce:transition-none ${
             logoVisible
@@ -133,7 +133,7 @@ export default function Nav() {
             FN
           </span>
           Fatin Nooraina
-        </Link>
+        </SmartLink>
 
         <button
           type="button"
@@ -153,28 +153,28 @@ export default function Nav() {
             menuOpen ? "max-[720px]:flex" : "max-[720px]:hidden"
           }`}
         >
-          <Link
+          <SmartLink
             href="/#work"
             className={linkClass("work")}
             onClick={closeMenu}
           >
             Work
-          </Link>
-          <Link
+          </SmartLink>
+          <SmartLink
             href="/#about"
             className={linkClass("about")}
             onClick={closeMenu}
           >
             About
-          </Link>
-          <Link
+          </SmartLink>
+          <SmartLink
             href="/#contact"
             className={linkClass("contact")}
             onClick={closeMenu}
           >
             Contact
-          </Link>
-          <a
+          </SmartLink>
+          <SmartLink
             href="/CV.pdf"
             download="Fatin_Nooraina_CV.pdf"
             className="inline-flex items-center justify-center gap-2.5 rounded-full border border-text bg-transparent px-[18px] py-[9px] text-sm font-medium whitespace-nowrap text-text transition-colors hover:bg-text hover:text-bg max-[720px]:mt-2"
@@ -195,7 +195,7 @@ export default function Nav() {
               <path d="M5 21h14" />
             </svg>
             Download CV
-          </a>
+          </SmartLink>
         </nav>
       </div>
     </header>

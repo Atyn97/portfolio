@@ -1,4 +1,4 @@
-import Link from "next/link";
+import SmartLink from "@/components/SmartLink";
 import { WorkMock } from "@/components/work/WorkMocks";
 import { getAllWork } from "@/lib/content";
 
@@ -24,11 +24,9 @@ export default function WorkList() {
 
         <div className="work-grid">
           {projects.map((project) => (
-            <Link
+            <SmartLink
               key={project.slug}
               href={`/work/${project.slug}`}
-              target="_blank"
-              rel="noopener noreferrer"
               className="work-card"
               data-idx={formatIndex(project.order)}
               aria-label={`Read the ${project.title} case study`}
@@ -67,7 +65,7 @@ export default function WorkList() {
                   </svg>
                 </span>
               </div>
-            </Link>
+            </SmartLink>
           ))}
         </div>
       </div>
